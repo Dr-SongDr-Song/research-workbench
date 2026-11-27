@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="shell" x2=".82" y2="1">
+              <stop stop-color="#fcfff3"/><stop offset=".56" stop-color="#c7ede1"/><stop offset="1" stop-color="#77baad"/>
+            </linearGradient>
+            <linearGradient id="visor" x2="1" y2="1">
+              <stop stop-color="#284e51"/><stop offset="1" stop-color="#102f34"/>
+            </linearGradient>
+            <linearGradient id="ear" x2="0" y2="1">
+              <stop stop-color="#b4dfcb"/><stop offset="1" stop-color="#519987"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="104" rx="34" ry="6" fill="#112c2a" opacity=".18"/>
+          <g class="ds-root">
+            <path d="M64 33l3-13" stroke="#1c5953" stroke-width="4" stroke-linecap="round"/>
+            <circle class="ds-core" cx="68" cy="17" r="7" fill="#f3b56d" stroke="#fce6b4" stroke-width="2"/>
+            <path d="M22 52H18a8 8 0 0 0-8 8v13a8 8 0 0 0 8 8h4m76-29h4a8 8 0 0 1 8 8v13a8 8 0 0 1-8 8h-4" fill="url(#ear)" stroke="#417d72" stroke-width="2"/>
+            <rect x="19" y="30" width="82" height="70" rx="28" fill="url(#shell)" stroke="#4a8c7e" stroke-width="2"/>
+            <path class="ds-rim" d="M29 52c4-10 10-15 21-17" fill="none" stroke="#fffef1" stroke-opacity=".95" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="27" y="45" width="66" height="41" rx="19" fill="url(#visor)" stroke="#6caa9c" stroke-width="1.5"/>
+            <path d="M38 53c7-4 20-5 31-4" fill="none" stroke="#a3e1cf" stroke-width="1.6" opacity=".24" stroke-linecap="round"/>
+            <g class="ds-face">
+              <g class="ds-eye ds-eye-l">
+                <rect x="42" y="58" width="8" height="13" rx="4" fill="#d7fbdb"/>
+                
+              </g>
+              <g class="ds-eye ds-eye-r">
+                <rect x="70" y="58" width="8" height="13" rx="4" fill="#d7fbdb"/>
+                
+              </g>
+              <path class="ds-mouth" d="M55 74q5 5 10 0" fill="none" stroke="#b3f0ce" stroke-width="1.9" stroke-linecap="round" opacity=".78"/>
+            </g>
+            <path d="M53 92h14" stroke="#487e6e" stroke-opacity=".52" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </svg>

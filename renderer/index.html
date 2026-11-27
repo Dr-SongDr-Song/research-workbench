@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self'; frame-src http://127.0.0.1:* https:; connect-src 'self' https://api.github.com https://api.zotero.org">
+  <title>科研工作台</title>
+  <link rel="icon" type="image/svg+xml" href="assets/brand/app-icon.svg">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/theme-minimal.css">
+  <link rel="stylesheet" href="css/reader.css">
+  <link rel="stylesheet" href="css/achievements.css">
+  <link rel="stylesheet" href="css/calendar.css">
+  <link rel="stylesheet" href="css/today.css">
+  <link rel="stylesheet" href="css/research-projects.css">
+  <link rel="stylesheet" href="css/theme-design.css">
+  <!-- 统一视觉层：最后加载，只收敛颜色/圆角/阴影/字号/间距/状态样式，不改布局功能 -->
+  <link rel="stylesheet" href="css/theme-unified.css">
+  <!-- 待办事项多视图（月/周/日/列表）专用样式 -->
+  <link rel="stylesheet" href="css/calendar-views.css">
+  <!-- 论文 / 实验模块：最后加载，全部 pm- 前缀，不覆盖任何原有样式 -->
+  <link rel="stylesheet" href="css/research-pm.css">
+  <link rel="stylesheet" href="css/companion-chat.css">
+  <link rel="stylesheet" href="css/assistant-chat.css">
+  <link rel="stylesheet" href="css/milk-frog.css">
+  <link rel="stylesheet" href="css/asset-trends.css">
+  <link rel="stylesheet" href="css/finance-records.css">
+  <link rel="stylesheet" href="css/nav-groups.css">
+</head>
+<body id="wb-root">
+  <div class="boot-sequence" id="bootSequence" role="status" aria-label="科研工作台正在加载" hidden>
+    <div class="boot-material" aria-hidden="true"></div>
+    <div class="boot-contours" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="boot-index" aria-hidden="true">WB / STARTUP PROCEDURE<br>LOCAL RESEARCH OPERATIONS</div>
+    <div class="boot-loader">
+      <div class="boot-loader-track"><i id="bootLoaderFill"></i></div>
+      <div class="boot-loader-value" id="bootLoaderValue"><b>000</b><span>%</span></div>
+    </div>
+    <div class="boot-identity">
+      <div class="boot-project-logo">
+        <img class="boot-brand-icon" src="assets/brand/app-icon.svg" alt="科研工作台">
+        <span>RESEARCH WORKBENCH / LOCAL CORE</span>
+      </div>
+      <div class="boot-logo-divider"><i></i><span>×</span><i></i></div>
+      <div class="boot-endfield-logo">
+        <img src="assets/official/blurred_logo.eccbe4f3.png" alt="终末地">
+        <div><strong>终末地</strong><span>ARKNIGHTS: ENDFIELD</span></div>
+      </div>
+    </div>
+    <div class="boot-status-copy" id="bootStatusCopy"><span>INITIALIZING</span><b>系统资源载入中</b></div>
+    <div class="boot-yellow-wipe" id="bootYellowWipe" aria-hidden="true"></div>
+  </div>
+  <div class="app">
+    <!-- ============ 侧边导航 ============ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img class="brand-mark" src="assets/brand/app-icon.svg" alt="科研工作台">
+        <span class="brand-code" aria-hidden="true">RW / 01</span>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="收起侧边栏" title="展开 / 收起侧边栏"><span></span></button>
+      </div>
+      <nav class="nav" id="nav">
+        <a class="nav-item active" data-page="today" href="javascript:void(0)"><span class="nav-ico">00</span><span>今日科研</span><small>TODAY</small></a>
+        <a class="nav-item" data-page="assistant" href="#page-assistant"><span class="nav-ico"></span><span>AI 问答</span></a>
+        <a class="nav-item" data-page="tasks" href="javascript:void(0)"><span class="nav-ico">01</span><span>日程与待办</span><small>SCHEDULE</small></a>
+        <a class="nav-item" data-page="literature" href="javascript:void(0)"><span class="nav-ico">13</span><span>文献中心</span><small>LIBRARY</small></a>
+        <a class="nav-item" data-page="board" href="javascript:void(0)"><span class="nav-ico">02</span><span>进度看板</span><small>BOARD</small></a>
+        <a class="nav-item" data-page="reader" href="javascript:void(0)"><span class="nav-ico">03</span><span>论文阅读助手</span><small>READER</small></a>
+        <a class="nav-item" data-page="projects" data-visibility-key="researchProjects" href="javascript:void(0)" hidden><span class="nav-ico">04</span><span>科研项目</span><small>PROJECT</small></a>
+        <a class="nav-item" data-page="pm" href="javascript:void(0)"><span class="nav-ico">15</span><span>科研条目</span><small>ITEMS</small></a>
+        <a class="nav-item" data-page="inspirations" href="javascript:void(0)"><span class="nav-ico">05</span><span>创作灵感</span><small>IDEAS</small></a>
+        <a class="nav-item" data-page="reports" href="javascript:void(0)"><span class="nav-ico">06</span><span>日报 / 周报</span><small>REPORT</small></a>
+        <a class="nav-item" data-page="github" href="javascript:void(0)"><span class="nav-ico">07</span><span>GitHub 热点</span><small>SIGNAL</small></a>
+        <a class="nav-item" data-page="time" href="javascript:void(0)"><span class="nav-ico">08</span><span>时间规划</span><small>TIMER</small></a>
+        <a class="nav-item" data-page="dailyPlan" data-visibility-key="researchSchedule" href="javascript:void(0)" hidden><span class="nav-ico">09</span><span>日程</span><small>SCHEDULE</small></a>
+        <a class="nav-item" data-page="fitness" href="javascript:void(0)"><span class="nav-ico">10</span><span>运动健身</span><small>FITNESS</small></a>
+        <a class="nav-item" data-page="achievements" href="javascript:void(0)"><span class="nav-ico">11</span><span>个人成果</span><small>ACHIEVE</small></a>
+        <a class="nav-item" data-page="site" href="javascript:void(0)"><span class="nav-ico">14</span><span>我的主页</span><small>HOMEPAGE</small></a>
+        <a class="nav-item" data-page="assetTrends" href="#page-assetTrends"><span class="nav-ico"></span><span>资产与收支</span><small>FINANCE</small></a>
+        <a class="nav-item" data-page="financeRecords" href="#page-financeRecords" hidden><span class="nav-ico"></span><span>收支记录</span></a>
+        <a class="nav-item" data-page="settings" href="javascript:void(0)"><span class="nav-ico">12</span><span>设置</span><small>SYSTEM</small></a>
+      </nav>
+      <div class="sidebar-foot">
+        <section class="agent-task-card idle" id="agentTaskCard" aria-live="polite" role="button" tabindex="0" aria-label="打开任务中心">
+          <div class="agent-task-head"><span>AGENT QUEUE</span><b id="agentTaskCount">0</b></div>
+          <strong id="agentTaskTitle">后台任务待命</strong>
+          <small id="agentTaskDetail">摘要、扫描与同步进度会显示在这里</small>
+          <div class="agent-task-progress"><i id="agentTaskProgress"></i></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- ============ 主内容区 ============ -->
+    <main class="main">
+      <div class="system-bar" aria-hidden="true">
+        <span class="system-id">WB / 08.05</span>
+        <img class="official-module-banner" src="assets/official/banner.7b4f80c9.jpg" alt="">
+        <span class="system-track"><i></i></span>
+        <span>LOCAL CORE</span>
+        <span class="system-state">SYSTEM ONLINE</span>
+      </div>
+      <section class="page active" id="page-today">
+        <header class="page-head">
+          <div>
+            <h1>今日科研</h1>
+            <p class="page-sub" id="todayResearchDate"></p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" type="button" id="openResearchQuick" title="Ctrl+P">快速查找</button>
+            <button class="btn btn-primary" type="button" data-template="blank">＋ 新建任务</button>
+          </div>
+        </header>
+        <nav class="research-shortcuts" aria-label="科研功能入口">
+          <button class="btn" type="button" data-destination="pm">科研条目</button>
+          <button class="btn" type="button" data-destination="reports">周回顾</button>
+          <button class="btn hidden" type="button" id="todayResume"></button>
+        </nav>
+        <div class="research-overview">
+          <section class="research-panel" aria-labelledby="researchAgendaTitle">
+            <header class="research-panel-head">
+              <h2 id="researchAgendaTitle">今日安排</h2>
+              <div class="research-panel-links">
+                <button class="research-link" type="button" data-open-gantt="1">甘特图 →</button>
+                <button class="research-link" type="button" data-destination="dailyPlan">日程 →</button>
+                <button class="research-link" type="button" data-destination="tasks">全部待办 →</button>
+              </div>
+            </header>
+            <p class="research-summary" id="todayResearchSummary"></p>
+            <div id="todayResearchAgenda" aria-live="polite">正在读取计划…</div>
+          </section>
+        </div>
+        <section class="research-panel research-project-preview hidden" id="todayProjectsPanel" aria-labelledby="todayProjectsTitle">
+          <header class="research-panel-head">
+            <h2 id="todayProjectsTitle">最近推进的科研条目</h2>
+            <button class="research-link" type="button" data-destination="pm">全部条目 →</button>
+          </header>
+          <div id="todayProjectsList"></div>
+        </section>
+        <details class="research-templates" aria-labelledby="researchTemplatesTitle">
+          <summary id="researchTemplatesTitle">从模板新建科研任务</summary>
+          <p>选择一种工作，填好目标、材料和完成标准后保存。</p>
+          <div class="research-template-grid" id="todayResearchTemplates"></div>
+        </details>
+        <details class="research-templates">
+          <summary>更多工具</summary>
+          <nav class="research-shortcuts" aria-label="可选工具">
+            <button class="btn" type="button" data-destination="inspirations">灵感</button>
+            <button class="btn" type="button" data-destination="reports">日报 / 周报</button>
+            <button class="btn" type="button" data-destination="reader">论文阅读助手</button>
+            <button class="btn" type="button" data-destination="github">GitHub 热点</button>
+            <button class="btn" type="button" data-destination="fitness">运动健身</button>
+            <button class="btn" type="button" data-destination="achievements">个人成果</button>
+            <button class="btn" type="button" data-destination="site">个人主页</button>
+            <button class="btn" type="button" data-destination="board">进度看板</button>
+            <button class="btn" type="button" data-destination="time">专注与时间记录</button>
+          </nav>
+        </details>
+      </section>
+
+      <!-- 待办事项 -->
+      <section class="page" id="page-tasks">
+        <header class="page-head">
+          <div>
+            <h1>日程与待办</h1>
+            <p class="page-sub" id="tasksDate"></p>
+          </div>
+          <div class="head-actions">
+            <input class="input ai-add-input" id="naturalTaskInput" placeholder="快速添加，如：明天下午3点 完成实验设计">
+            <button class="btn btn-primary" id="naturalAddBtn">AI 添加</button>
+            <button class="btn" id="openTaskModal">＋ 新建任务</button>
+          </div>
+        </header>
+        <div class="stat-strip" id="taskStatStrip"></div>
+        <div class="task-calendar" id="taskCalendar">
+          <div class="tc-head">
+            <div class="tc-title" id="tcTitle"></div>
+            <div class="tc-actions">
+              <button class="btn" id="tcPrev">‹ 上月</button>
+              <button class="btn" id="tcToday">回到本月</button>
+              <button class="btn" id="tcNext">下月 ›</button>
+              <button class="btn hidden" id="tcClear">清除日期筛选</button>
+            </div>
+          </div>
+          <div class="tc-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="tc-grid" id="tcGrid"></div>
+          <div class="tc-legend">
+            <span><i class="tc-dot p-high"></i>高优先级</span>
+            <span><i class="tc-dot p-medium"></i>中优先级</span>
+            <span><i class="tc-dot p-low"></i>低优先级</span>
+            <span><i class="tc-dot is-overdue"></i>已逾期</span>
+            <span><i class="tc-dot is-done"></i>已完成</span>
+            <span class="tc-legend-hint">点日期只看当天任务 · 点任务条可编辑</span>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="seg" id="taskFilter">
+            <button class="seg-btn active" data-f="all">全部</button>
+            <button class="seg-btn" data-f="today">今天</button>
+            <button class="seg-btn" data-f="overdue">已逾期</button>
+            <button class="seg-btn" data-f="high">高优先级</button>
+            <button class="seg-btn" data-f="done">已完成</button>
+          </div>
+        </div>
+        <div class="task-list" id="taskList"></div>
+        <aside class="task-side-rail" aria-hidden="true">
+          <span class="task-side-title">TODAY PLAN</span>
+          <span class="task-side-strip"></span>
+          <small>DAILY WORKFLOW<br>RESEARCH OPERATIONS</small>
+        </aside>
+      </section>
+
+      <!-- 进度看板 -->
+      <section class="page" id="page-board">
+        <header class="page-head">
+          <div>
+            <h1>工作进度看板</h1>
+            <p class="page-sub">拖拽或一键流转任务状态 · 点击卡片直接编辑 · 实时进度统计</p>
+          </div>
+          <div class="head-actions">
+            <input class="input" id="boardSearch" placeholder="搜索任务…" style="width:170px">
+            <select class="input" id="boardPriorityFilter" aria-label="按优先级筛选" style="width:105px">
+              <option value="all">全部优先级</option>
+              <option value="high">高优先级</option>
+              <option value="medium">中优先级</option>
+              <option value="low">低优先级</option>
+            </select>
+            <button class="btn" id="boardToggleCharts" type="button">收起统计图</button>
+            <button class="btn" id="boardRefresh" type="button">⟳ 刷新</button>
+            <button class="btn btn-primary" id="boardAddTask" type="button">＋ 新建任务</button>
+          </div>
+        </header>
+        <div class="board-stats" id="boardStats">
+          <div class="chart-card" id="chartDoneRateCard">
+            <div class="chart-title">任务完成率</div>
+            <div class="chart" id="chartDoneRate"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">任务优先级分布</div>
+            <div class="chart" id="chartPriority"></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="chart-title">近 7 天动态</div>
+            <div class="chart" id="chartTrend"></div>
+          </div>
+        </div>
+        <div class="kanban" id="kanban">
+          <div class="kanban-col" data-status="todo">
+            <div class="kanban-head todo">待办 <span class="count" id="cntTodo">0</span></div>
+            <div class="kanban-body" id="kanTodo"></div>
+          </div>
+          <div class="kanban-col" data-status="doing">
+            <div class="kanban-head doing">进行中 <span class="count" id="cntDoing">0</span></div>
+            <div class="kanban-body" id="kanDoing"></div>
+          </div>
+          <div class="kanban-col" data-status="done">
+            <div class="kanban-head done">已完成 <span class="count" id="cntDone">0</span></div>
+            <div class="kanban-body" id="kanDone"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 文献中心 -->
+      <section class="page" id="page-literature">
+        <header class="page-head">
+          <div>
+            <h1>文献中心</h1>
+            <p class="page-sub">每日文献总结 · 结构化摘要 · 笔记归档 · 分类图谱</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="litGraphBtn">关联图谱</button>
+            <button class="btn" id="importPdf">导入 PDF</button>
+            <button class="btn btn-primary" id="openLitModal">＋ 添加文献</button>
+          </div>
+        </header>
+        <!-- 三栏：分类树 | 文献列表 | 详情（可拖拽/可折叠） -->
+        <div class="split lit-split3" id="litSplit3">
+          <div class="lit-col lit-col-tree" data-col="tree">
+            <div class="col-tree-head">
+              <span>分类</span>
+              <span class="lit-col-ops">
+                <button class="btn btn-xs" id="litAddCollection" title="新建分类">＋ 新建</button>
+                <button class="lit-collapse-btn" data-col="tree" title="折叠分类栏">◀</button>
+              </span>
+            </div>
+            <div class="tree" id="litColTree"></div>
+          </div>
+          <div class="lit-divider" data-divider="tree" title="拖动调整宽度 · 双击复位"></div>
+          <div class="lit-col split-left" data-col="list">
+            <div class="lit-list-head">
+              <span class="lit-col-title">文献列表</span>
+              <button class="lit-collapse-btn" data-col="list" title="折叠列表栏">◀</button>
+            </div>
+            <div class="row lit-bulk-bar">
+              <label class="check"><input type="checkbox" id="litSelectAll"> 全选</label>
+              <span class="muted" id="litSelCount">已选 0</span>
+              <span style="flex:1"></span>
+              <button class="btn btn-sm" id="litBatchAssign" disabled>移至分类</button>
+              <button class="btn btn-sm danger" id="litBatchDelete" disabled>批量删除</button>
+            </div>
+            <input class="input" id="litSearch" placeholder="搜索标题 / 作者 / 标签…">
+            <div class="lit-list" id="litList"></div>
+          </div>
+          <div class="lit-divider" data-divider="detail" title="拖动调整宽度 · 双击复位"></div>
+          <div class="lit-col split-right" data-col="detail">
+            <div class="lit-detail-head">
+              <span class="lit-col-title">详情</span>
+              <button class="lit-collapse-btn" data-col="detail" title="折叠详情栏">◀</button>
+            </div>
+            <div id="litDetail">
+              <div class="empty-tip">← 从左侧选择一篇文献查看摘要笔记</div>
+            </div>
+          </div>
+        </div>
+        <!-- 关联图谱视图（默认隐藏） -->
+        <div class="lit-graph-view hidden" id="litGraphView">
+          <div class="lit-graph-head">
+            <div class="chart-title">文献关联图谱</div>
+            <div class="row">
+              <select class="input gh-since" id="litGraphScope">
+                <option value="all">全部文献</option>
+                <option value="category">当前分类</option>
+                <option value="selected">勾选文献</option>
+              </select>
+              <button class="btn btn-primary" id="litGenerateRelations">AI 生成关系</button>
+              <button class="btn" id="litGraphBack">← 返回列表</button>
+            </div>
+          </div>
+          <div class="lit-graph-focus" id="litGraphFocus"></div>
+          <div class="lit-graph-wrap">
+            <div class="lit-graph-canvas" id="litGraphCanvas"><div class="empty-tip">点击「AI 生成关系」分析文献关联，或先返回列表勾选文献</div></div>
+            <div class="lit-graph-side" id="litGraphSide"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 项目管理 -->
+      <section class="page" id="page-projects">
+        <header class="page-head">
+          <div>
+            <h1>科研项目</h1>
+            <p class="page-sub">跟进交付物、截止日和下一步</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary" id="addProjectBtn">＋ 新建项目</button>
+          </div>
+        </header>
+        <div class="rp-layout">
+          <nav id="projectCards" class="rp-project-list" aria-label="项目列表"></nav>
+          <div class="rp-detail hidden" id="projectDetail">
+            <div id="projectOverview"></div>
+            <section class="rp-section" aria-labelledby="rpFilesTitle">
+              <header class="rp-section-head"><h3 id="rpFilesTitle">项目文件</h3><button class="btn" id="rpRefreshFiles" type="button">刷新</button></header>
+              <input class="input" id="rpFileFilter" type="search" placeholder="搜索文件名或文件夹" aria-label="搜索项目文件">
+              <div id="rpFileList" class="rp-file-list"></div>
+            </section>
+            <section class="rp-section" aria-labelledby="rpMilestonesTitle">
+              <header class="rp-section-head">
+                <h3 id="rpMilestonesTitle">里程碑</h3>
+                <button class="btn" id="addMilestoneBtn" type="button">＋ 添加里程碑</button>
+              </header>
+              <div id="projectMilestones"></div>
+            </section>
+            <div class="rp-columns">
+              <section class="rp-section" aria-labelledby="rpTasksTitle">
+                <header class="rp-section-head">
+                  <h3 id="rpTasksTitle">项目待办</h3>
+                  <button class="btn" id="addProjectTaskBtn" type="button">＋ 新建待办</button>
+                </header>
+                <div id="projectTasks"></div>
+              </section>
+              <section class="rp-section" aria-labelledby="rpAssetsTitle">
+                <header class="rp-section-head">
+                  <h3 id="rpAssetsTitle">交付文件与版本</h3>
+                  <button class="btn" id="addProjectAssetBtn" type="button">＋ 登记外部文件</button>
+                </header>
+                <div id="projectAssets"></div>
+              </section>
+            </div>
+            <section class="rp-section" aria-labelledby="rpNotesTitle">
+              <header class="rp-section-head"><h3 id="rpNotesTitle">过程记录</h3><button class="btn" id="rpAiBtn" type="button">AI 项目助手</button></header>
+              <form id="rpNoteForm" class="rp-workflow-form">
+                <textarea class="input" id="rpNoteText" rows="2" maxlength="3000" required aria-label="过程记录" placeholder="记录进展、反馈、决策或卡点"></textarea>
+                <button class="btn" type="submit">添加记录</button>
+              </form>
+              <div id="rpNotes"></div>
+            </section>
+            <section class="rp-section" aria-labelledby="rpExportTitle">
+              <header class="rp-section-head"><h3 id="rpExportTitle">交付与归档</h3><button class="btn btn-primary" id="rpArchiveBtn" type="button">整理并导出</button></header>
+              <div id="rpArchives"></div>
+            </section>
+            <details class="rp-section hidden" id="projectFolder">
+              <summary>本地文件夹</summary>
+              <div class="rp-folder-actions">
+                <span class="rp-muted" id="pdPath"></span>
+                <button class="btn" id="pdOpenFolder" type="button">打开文件夹</button>
+                <button class="btn" id="pdReScan" type="button">扫描目录</button>
+              </div>
+              <div class="project-grid hidden" id="projectScan">
+                <div class="graph-panel"><div class="chart-title">文件关系图</div><div class="chart tall" id="projectGraph"></div></div>
+                <div class="tree-panel"><div class="chart-title">目录结构</div><div class="tree" id="projectTree"></div><div class="file-preview" id="filePreview"></div></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- 论文 / 实验：博士生科研项目管理 -->
+      <section class="page" id="page-pm">
+        <header class="page-head">
+          <div>
+            <h1>论文 / 实验</h1>
+            <p class="page-sub" id="pmHeadSub">把论文写作与实验推进放在一起，久未处理也能一眼接上</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="pmStaleBtn" type="button">闲置提醒</button>
+            <button class="btn btn-primary" id="pmNewProjectBtn" type="button">＋ 新建项目</button>
+          </div>
+        </header>
+
+        <div class="pm-layout">
+          <aside class="pm-side">
+            <div class="pm-side-tools">
+              <input class="input" id="pmProjectSearch" type="search" placeholder="搜索条目 / 进度" aria-label="搜索项目">
+              <select class="input" id="pmTypeFilter" aria-label="按类型筛选项目">
+                <option value="all">全部类型</option>
+                <option value="thesis">论文项目</option>
+                <option value="experiment">实验项目</option>
+              </select>
+            </div>
+            <div class="pm-alert hidden" id="pmStaleBanner" role="status"></div>
+            <div class="pm-project-list" id="pmProjectList" aria-label="项目列表"></div>
+          </aside>
+          <div class="pm-main" id="pmMain"><div id="pmDetail"></div></div>
+        </div>
+
+        <dialog class="pm-dialog" id="pmProjectDialog" aria-labelledby="pmProjectDialogTitle">
+          <form id="pmProjectForm" novalidate>
+            <header class="pm-dialog-head"><h3 id="pmProjectDialogTitle">新建项目</h3><button type="button" class="pm-x" data-close="pmProjectDialog" aria-label="关闭">×</button></header>
+            <div class="pm-dialog-body" id="pmProjectFields"></div>
+            <footer class="pm-dialog-actions"><button type="button" class="btn" data-close="pmProjectDialog">取消</button><button type="submit" class="btn btn-primary">保存</button></footer>
+          </form>
+        </dialog>
+
+        <dialog class="pm-dialog" id="pmItemDialog" aria-labelledby="pmItemDialogTitle">
+          <form id="pmItemForm" novalidate>
+            <header class="pm-dialog-head"><h3 id="pmItemDialogTitle">添加</h3><button type="button" class="pm-x" data-close="pmItemDialog" aria-label="关闭">×</button></header>
+            <div class="pm-dialog-body" id="pmItemFields"></div>
+            <footer class="pm-dialog-actions"><button type="button" class="btn" data-close="pmItemDialog">取消</button><button type="submit" class="btn btn-primary">保存</button></footer>
+          </form>
+        </dialog>
+
+        <dialog class="pm-dialog" id="pmFileDialog" aria-labelledby="pmFileDialogTitle">
+          <form id="pmFileForm" novalidate>
+            <header class="pm-dialog-head"><h3 id="pmFileDialogTitle">关联文件</h3><button type="button" class="pm-x" data-close="pmFileDialog" aria-label="关闭">×</button></header>
+            <div class="pm-dialog-body" id="pmFileFields"></div>
+            <footer class="pm-dialog-actions"><button type="button" class="btn" data-close="pmFileDialog">取消</button><button type="submit" class="btn btn-primary">保存</button></footer>
+          </form>
+        </dialog>
+
+        <dialog class="pm-dialog pm-dialog-sm" id="pmPrefDialog" aria-labelledby="pmPrefDialogTitle">
+          <form id="pmPrefForm" novalidate>
+            <header class="pm-dialog-head"><h3 id="pmPrefDialogTitle">闲置提醒阈值</h3><button type="button" class="pm-x" data-close="pmPrefDialog" aria-label="关闭">×</button></header>
+            <div class="pm-dialog-body">
+              <label class="pm-field"><span>超过多少天未更新就提醒</span><input class="input" id="pmStaleDays" type="number" min="1" max="365" step="1" value="14"></label>
+              <p class="pm-hint">只影响本模块的提醒显示，不改动设置里的任何数据。</p>
+            </div>
+            <footer class="pm-dialog-actions"><button type="button" class="btn" data-close="pmPrefDialog">取消</button><button type="submit" class="btn btn-primary">保存</button></footer>
+          </form>
+        </dialog>
+      </section>
+
+      <!-- 创作灵感 -->
+      <section class="page" id="page-inspirations">
+        <header class="page-head">
+          <div>
+            <h1>创作灵感</h1>
+            <p class="page-sub">快速捕捉想法 · 标签归档 · 灵感回看</p>
+          </div>
+          <div class="head-actions inspiration-head-stat">
+            <span id="inspirationCount">0</span>
+            <small>IDEAS CAPTURED</small>
+          </div>
+        </header>
+        <div class="inspiration-workspace">
+          <aside class="inspiration-compose">
+            <div class="chart-title">记录新灵感</div>
+            <label class="field-label" for="ideaTitle">标题</label>
+            <input class="input" id="ideaTitle" maxlength="80" placeholder="给这个想法一个短标题">
+            <label class="field-label" for="ideaContent">想法内容</label>
+            <textarea class="input inspiration-textarea" id="ideaContent" maxlength="2000" placeholder="随手记下画面、观点、选题、实验设想……"></textarea>
+            <div class="inspiration-fields">
+              <div>
+                <label class="field-label" for="ideaTags">标签</label>
+                <input class="input" id="ideaTags" placeholder="AI, 写作, 视频">
+              </div>
+              <div>
+                <label class="field-label" for="ideaMood">类型</label>
+                <select class="input" id="ideaMood">
+                  <option value="spark">灵光一现</option>
+                  <option value="topic">选题方向</option>
+                  <option value="visual">视觉画面</option>
+                  <option value="research">研究设想</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary block" id="ideaSave">保存灵感</button>
+            <p class="hint">浏览器预览保存在当前浏览器；桌面版写入本机数据目录。</p>
+          </aside>
+          <section class="inspiration-feed">
+            <div class="inspiration-toolbar">
+              <div class="chart-title">灵感档案 / IDEA ARCHIVE</div>
+              <input class="input" id="ideaSearch" placeholder="搜索标题、内容或标签">
+            </div>
+            <div class="inspiration-grid" id="inspirationGrid"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 个人成果 -->
+      <section class="page" id="page-achievements">
+        <header class="page-head">
+          <div>
+            <h1>个人成果</h1>
+            <p class="page-sub">论文 · 专利 · 获奖 · 项目 — 集中归档，随时导出成果清单</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="achExport">导出清单 (Markdown)</button>
+          </div>
+        </header>
+        <div class="ach-stats">
+          <div class="ach-stat"><b id="achStatTotal">0</b><span>成果总数 / TOTAL</span></div>
+          <div class="ach-stat"><b id="achStatYear">0</b><span>本年度 / THIS YEAR</span></div>
+          <div class="ach-stat"><b id="achStatPaper">0</b><span>论文类 / PAPERS</span></div>
+          <div class="ach-stat"><b id="achStatOther">0</b><span>获奖·专利·其他 / OTHERS</span></div>
+        </div>
+        <div class="inspiration-workspace">
+          <aside class="inspiration-compose ach-compose">
+            <div class="chart-title" id="achFormTitle">录入新成果</div>
+            <label class="field-label" for="achTitle">成果名称 <em>*</em></label>
+            <input class="input" id="achTitle" maxlength="160" placeholder="论文标题 / 专利名称 / 奖项名称">
+            <div class="inspiration-fields">
+              <div>
+                <label class="field-label" for="achType">类型</label>
+                <select class="input" id="achType">
+                  <option value="journal">期刊论文</option>
+                  <option value="conference">会议论文</option>
+                  <option value="patent">专利</option>
+                  <option value="software">软件著作权</option>
+                  <option value="award">竞赛 / 获奖</option>
+                  <option value="project">科研项目</option>
+                  <option value="talk">学术报告</option>
+                  <option value="thesis">学位论文</option>
+                  <option value="other">其他</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="achDate">取得日期</label>
+                <input class="input" type="date" id="achDate">
+              </div>
+            </div>
+            <label class="field-label" for="achAuthors">作者 / 完成人</label>
+            <input class="input" id="achAuthors" placeholder="张三, 李四, 王五">
+            <div class="inspiration-fields">
+              <div>
+                <label class="field-label" for="achRole">本人署名 / 角色</label>
+                <select class="input" id="achRole">
+                  <option value="first">第一作者</option>
+                  <option value="cofirst">共同一作</option>
+                  <option value="corresponding">通讯作者</option>
+                  <option value="lead">负责人</option>
+                  <option value="participant">参与</option>
+                  <option value="other">其他</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="achLevel">级别 / 收录</label>
+                <input class="input" id="achLevel" placeholder="SCI 一区 / EI / 国家级">
+              </div>
+            </div>
+            <label class="field-label" for="achVenue">期刊 / 会议 / 授予单位</label>
+            <input class="input" id="achVenue" placeholder="例如：IEEE TNNLS / 全国研究生数学建模竞赛">
+            <label class="field-label" for="achLink">链接 / DOI（可选）</label>
+            <input class="input" id="achLink" placeholder="https://... 或 10.xxxx/...">
+            <label class="field-label" for="achNote">备注</label>
+            <textarea class="input ach-note" id="achNote" maxlength="1000" placeholder="引用格式、结题情况、补充说明……"></textarea>
+            <label class="field-label">证明材料（PDF / 图片 / 文档，可多选）</label>
+            <div class="ach-upload">
+              <button class="btn" id="achAddFiles">＋ 上传材料</button>
+              <span class="ach-upload-hint" id="achFilesCount">未添加</span>
+            </div>
+            <div class="ach-pending" id="achPendingFiles"></div>
+            <div class="row">
+              <button class="btn btn-primary" id="achSave">保存成果</button>
+              <button class="btn hidden" id="achCancelEdit">取消编辑</button>
+            </div>
+            <p class="hint">带 <em>*</em> 为必填。证明材料会复制进数据文件夹，与记录一起备份、复制和还原（单个文件限 50MB）。</p>
+          </aside>
+          <section class="inspiration-feed ach-feed">
+            <div class="inspiration-toolbar ach-toolbar">
+              <div class="chart-title">成果档案 / ACHIEVEMENTS</div>
+              <input class="input" id="achSearch" placeholder="搜索名称、作者、单位或备注">
+            </div>
+            <div class="ach-filters">
+              <div class="ach-filter-row">
+                <span class="ach-filter-label">类型</span>
+                <div class="ach-chips" id="achTypeChips" role="group" aria-label="按类型筛选"></div>
+              </div>
+              <div class="ach-filter-row">
+                <span class="ach-filter-label">年份</span>
+                <div class="ach-chips" id="achYearChips" role="group" aria-label="按年份筛选"></div>
+                <span class="ach-count" id="achCount">0 条记录</span>
+              </div>
+            </div>
+            <div class="ach-list" id="achList"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 我的主页：成果同步 + 站内预览 -->
+      <section class="page" id="page-site">
+        <header class="page-head">
+          <div>
+            <h1>我的主页</h1>
+            <p class="page-sub">把软件里的成果同步到科研主页 · 直接在软件里查看网站</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="siteOpenBrowser">在浏览器打开</button>
+            <button class="btn btn-primary" id="siteSyncNow">同步到主页</button>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="chart-title">同步状态</div>
+            <div class="ach-stats">
+              <div class="ach-stat"><b id="siteLocalCount">0</b><span>软件里的成果</span></div>
+              <div class="ach-stat"><b id="siteRemoteCount">0</b><span>主页上的成果</span></div>
+              <div class="ach-stat"><b id="siteLastSync">—</b><span>上次同步</span></div>
+            </div>
+            <p class="hint" id="siteHint">正在读取…</p>
+            <div class="row">
+              <button class="btn" id="siteImport">① 把主页已有成果导入软件</button>
+              <button class="btn" id="sitePickDir">选择网站文件夹</button>
+            </div>
+            <label class="field-label" for="siteDir">网站文件夹</label>
+            <input class="input" id="siteDir" readonly>
+            <label class="field-label" for="siteUrl">主页地址</label>
+            <input class="input" id="siteUrl">
+            <div class="row">
+              <button class="btn" id="siteSaveUrl">保存地址</button>
+            </div>
+            <label class="ach-nav-toggle">
+              <input type="checkbox" id="siteAuto"><span>自动同步（成果一改动就更新主页文件）</span>
+            </label>
+            <p class="hint">只同步论文、项目、获奖这几类成果；待办、日程、AI 对话都不会上传。主页原有内容、个人简介和研究方向都不会被覆盖。</p>
+          </div>
+          <div class="settings-card">
+            <div class="chart-title">主页预览</div>
+            <p class="hint">下面显示的是线上的科研主页。点「同步到主页」会更新本机的网站数据文件；要让外网访客看到新成果，还需要在 WorkBuddy 里重新发布一次网站。发布完点「刷新预览」即可看到。</p>
+            <div class="row">
+              <button class="btn" id="siteReload">刷新预览</button>
+              <button class="btn" id="siteNewWindow">新窗口打开</button>
+              <span class="hint" id="siteViewState">加载中…</span>
+            </div>
+          </div>
+        </div>
+
+        <iframe id="siteFrame" title="科研主页预览" style="display:block;width:100%;height:720px;border:1px solid #e3e8f2;border-radius:12px;margin-top:16px;background:#fff"></iframe>
+      </section>
+
+      <!-- 日报 / 周报 -->
+      <section class="page" id="page-reports">
+        <header class="page-head">
+          <div>
+            <h1>日报 / 周报</h1>
+            <p class="page-sub">自动汇总任务与记录，一键生成 Markdown 报告</p>
+          </div>
+        </header>
+        <div class="report-controls">
+          <div class="seg" id="reportType">
+            <button class="seg-btn active" data-t="daily">日报</button>
+            <button class="seg-btn" data-t="weekly">周报</button>
+          </div>
+          <input type="date" class="input" id="reportDate">
+          <label class="check"><input type="checkbox" id="reportPolish"> AI 润色</label>
+          <button class="btn btn-primary" id="reportGenerate">生成报告</button>
+          <button class="btn" id="reportExport">导出 Markdown</button>
+          <button class="btn" id="reportExportSelected" title="导出选中的历史报告">导出选中（<span id="reportSelCount">0</span>）</button>
+        </div>
+        <div class="report-main">
+          <div class="report-preview markdown" id="reportPreview"></div>
+          <div class="report-history">
+            <div class="chart-title report-history-head">
+              <span>历史报告</span>
+              <label class="check"><input type="checkbox" id="reportSelectAll"> 全选</label>
+            </div>
+            <div class="report-list" id="reportList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GitHub 热点 -->
+      <section class="page" id="page-github">
+        <header class="page-head">
+          <div>
+            <h1>GitHub 热点追踪</h1>
+            <p class="page-sub">订阅关注领域与仓库 · 聚合热门趋势与更新动态</p>
+          </div>
+        </header>
+        <div class="gh-grid">
+          <!-- 左：订阅管理（添加入口置顶，列表+详情） -->
+          <div class="gh-panel gh-subs-panel">
+            <div class="chart-title">订阅管理 <small>关键词 / 仓库 · 上方添加</small></div>
+            <div class="gh-add-row gh-add-row-top">
+              <input class="input" id="ghKeywordInput" placeholder="订阅关键词，如 deep learning / robotics">
+              <button class="btn" id="ghKeywordAdd">＋ 关键词</button>
+              <input class="input" id="ghRepoInput" placeholder="订阅仓库（链接或 owner/repo）">
+              <button class="btn" id="ghRepoAdd">＋ 仓库</button>
+            </div>
+            <div class="split gh-split">
+              <div class="split-left">
+                <div class="gh-tabs">
+                  <button class="gh-tab active" data-tab="all">全部</button>
+                  <button class="gh-tab" data-tab="keyword">关键词</button>
+                  <button class="gh-tab" data-tab="repo">仓库</button>
+                </div>
+                <input class="input gh-search" id="ghSubSearch" placeholder="搜索名称 / 关键词 / 语言 / 描述…">
+                <div class="lit-list" id="ghSubList"></div>
+              </div>
+              <div class="split-right" id="ghSubDetail">
+                <div class="gh-detail-empty">← 点击左侧订阅查看详情</div>
+              </div>
+            </div>
+          </div>
+          <!-- 右：官网热榜 + 仓库动态 -->
+          <div class="gh-panel">
+            <div class="chart-title">GitHub 官网热榜 <small>github.com/trending</small></div>
+            <div class="row">
+              <input class="input gh-lang-input" id="ghTrendLang" list="ghLangList" placeholder="语言/领域（留空 = 全领域）">
+              <datalist id="ghLangList"></datalist>
+              <select class="input gh-since" id="ghTrendSince">
+                <option value="daily">每日</option>
+                <option value="weekly" selected>每周</option>
+                <option value="monthly">每月</option>
+              </select>
+              <button class="btn btn-primary" id="ghFetchTrending">⟳ 抓取</button>
+            </div>
+            <div class="gh-source" id="ghTrendSource"></div>
+            <div class="gh-weekly-summary" id="ghWeeklySummary"></div>
+            <div class="repo-list" id="ghTrendList"></div>
+            <div class="chart-title" style="margin-top:16px">订阅仓库动态</div>
+            <div class="row">
+              <button class="btn btn-primary block" id="ghRefreshReleases">⟳ 拉取全部更新动态</button>
+            </div>
+            <div class="release-list" id="ghReleaseList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-assetTrends">
+        <header class="page-head">
+          <div>
+            <h1>资产走势</h1>
+            <p class="page-sub">天天基金 · 每日资产金额（人民币）</p>
+          </div>
+          <div class="head-actions">
+            <div class="seg finance-page-tabs" role="tablist" aria-label="财务视图切换">
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-money-tab="assetTrends">资产走势</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-money-tab="financeRecords">收支记录</button>
+            </div>
+            <button type="button" class="btn btn-primary" id="assetTrendsRefresh">刷新天天基金</button>
+          </div>
+        </header>
+        <div class="asset-trends-toolbar">
+          <div class="asset-trends-ranges" role="group" aria-label="时间范围">
+            <button type="button" data-days="7" aria-pressed="false">近 7 天</button>
+            <button type="button" data-days="30" aria-pressed="true">近 30 天</button>
+            <button type="button" data-days="90" aria-pressed="false">近 90 天</button>
+            <button type="button" data-days="0" aria-pressed="false">全部</button>
+          </div>
+          <p id="assetTrendsStatus" role="status"></p>
+        </div>
+        <div class="asset-trends-grid" id="assetTrendsGrid"></div>
+      </section>
+
+      <section class="page" id="page-financeRecords">
+        <header class="page-head">
+          <div>
+            <h1>收支记录</h1>
+            <p class="page-sub">手机同步的收入与超支 · 电脑端可补录，同一天支持多笔</p>
+          </div>
+          <div class="head-actions">
+            <div class="seg finance-page-tabs" role="tablist" aria-label="财务视图切换">
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-money-tab="assetTrends">资产走势</button>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-money-tab="financeRecords">收支记录</button>
+            </div>
+            <button class="btn btn-primary" type="button" id="financeAddBtn">＋ 记录</button>
+          </div>
+        </header>
+        <div class="finance-filters">
+          <div class="finance-range" role="group" aria-label="日期范围">
+            <label>开始日期 <input id="financeFrom" type="date"></label>
+            <label>结束日期 <input id="financeTo" type="date"></label>
+          </div>
+          <div class="finance-presets" role="group" aria-label="常用范围">
+            <button type="button" data-finance-days="7">近 7 天</button>
+            <button type="button" data-finance-days="30">近 30 天</button>
+            <button type="button" data-finance-days="0">全部</button>
+          </div>
+          <label class="finance-interval">汇总跨度
+            <select id="financeInterval">
+              <option value="day">按日</option>
+              <option value="week">按周</option>
+              <option value="month">按月</option>
+              <option value="custom">自定义天数</option>
+            </select>
+          </label>
+          <label class="finance-interval" id="financeCustomLabel" hidden>每组天数
+            <input id="financeCustomDays" type="number" min="1" max="366" value="7">
+          </label>
+          <label class="finance-budget" title="当前生效的日常额定（修改仅影响最新生效段，点「分段」可按日期调整而不改历史数据）">日常额定
+            <input id="financeMonthlyBudget" type="number" min="0" max="999999" step="50" placeholder="0" aria-label="日常额定支出（元）">
+            <select id="financeBudgetUnit" aria-label="日常额定周期">
+              <option value="week">元/周</option>
+              <option value="month">元/月</option>
+              <option value="day">元/日</option>
+            </select>
+            <button type="button" class="finance-budget-hist-btn" id="financeBudgetHistBtn" title="按生效日期管理日常额定，修改后不影响历史月份数据">分段</button>
+          </label>
+        </div>
+        <p id="financeStatus" class="finance-status" role="status"></p>
+        <div class="finance-card">
+          <div class="finance-card-head">
+            <h2 id="financeChartTitle">收入与超支</h2>
+            <div class="finance-totals" aria-label="所选日期范围合计">
+              <div><span class="finance-dot finance-income"></span><span>收入合计</span><strong id="financeIncomeTotal">—</strong></div>
+              <div id="financeBaselineTotalWrap" hidden><span class="finance-dot finance-baseline"></span><span>日常额定</span><strong id="financeBaselineTotal">—</strong></div>
+              <div><span class="finance-dot finance-overspending"></span><span>超支合计</span><strong id="financeOverspendingTotal">—</strong></div>
+              <div id="financeExpenseTotalWrap" hidden><span>预计总支出</span><strong id="financeExpenseTotal">—</strong></div>
+              <div id="financeNetTotalWrap" hidden><span>预计结余</span><strong id="financeNetTotal">—</strong></div>
+            </div>
+          </div>
+          <div id="financePaceBar" class="finance-pace" hidden></div>
+          <div id="financeChart" class="finance-chart" role="img" aria-label="收入与超支柱状图" hidden></div>
+          <p id="financeChartEmpty" class="finance-empty">正在读取记录…</p>
+        </div>
+        <div class="finance-card finance-balance-card" id="financeBalanceCard">
+          <div class="finance-card-head">
+            <div class="finance-summary-title">
+              <h2>每月结余</h2>
+              <span id="financeBalanceMeta" class="finance-sub-hint"></span>
+            </div>
+            <div class="finance-balance-controls">
+              <select id="financeBalanceYear" class="finance-bal-select" aria-label="选择年份"></select>
+              <div class="finance-summary-tabs" role="tablist" aria-label="结余维度">
+                <button type="button" class="finance-sum-tab" data-finance-bal="month" aria-selected="true">按月</button>
+                <button type="button" class="finance-sum-tab" data-finance-bal="year" aria-selected="false">按年</button>
+              </div>
+            </div>
+          </div>
+          <div id="financeBalanceChart" class="finance-balance-chart" role="img" aria-label="每月结余柱状图" hidden></div>
+          <div id="financeBalanceGrid" class="finance-balance-grid"></div>
+        </div>
+        <div class="finance-card finance-summary-card" id="financeSummaryCard">
+          <div class="finance-card-head">
+            <div class="finance-summary-title">
+              <h2>收支总结</h2>
+              <span id="financeSummaryCount"></span>
+            </div>
+            <div class="finance-summary-tabs" role="tablist" aria-label="总结周期">
+              <button type="button" class="finance-sum-tab" data-finance-sum="month" aria-selected="true">按月总结</button>
+              <button type="button" class="finance-sum-tab" data-finance-sum="week" aria-selected="false">按周总结</button>
+            </div>
+          </div>
+          <p id="financeSummaryHighlight" class="finance-summary-highlight" hidden></p>
+          <div id="financeSummaryList"></div>
+          <button type="button" class="finance-more" id="financeSummaryMore" hidden>展开更多周期</button>
+        </div>
+        <div class="finance-card finance-breakdown-card" id="financeBreakdownCard" hidden>
+          <div id="financeAiInsight" class="finance-ai-insight" hidden></div>
+          <div class="finance-breakdown-grid">
+            <section class="finance-breakdown-col">
+              <div class="finance-card-head">
+                <div class="finance-summary-title">
+                  <h2>超支构成</h2>
+                  <span class="finance-sub-hint" id="financeCatModeHint">关键词归类 · 支持 #标签</span>
+                </div>
+                <button type="button" class="finance-ai-btn" id="financeAiClassifyBtn" title="使用已配置的 AI 模型精准归类超支事项并生成消费复盘">✨ AI 归类与点评</button>
+              </div>
+              <div id="financeCategoryList"></div>
+            </section>
+            <section class="finance-breakdown-col">
+              <div class="finance-card-head">
+                <h2>大额超支 Top 5</h2>
+                <span class="finance-sub-hint">点击可编辑</span>
+              </div>
+              <div id="financeTopOverList"></div>
+            </section>
+          </div>
+        </div>
+        <dialog id="financeBudgetDialog" class="pm-dialog finance-budget-dialog" aria-labelledby="financeBudgetDialogTitle">
+          <form id="financeBudgetForm" method="dialog">
+            <header class="pm-dialog-head">
+              <h3 id="financeBudgetDialogTitle">日常额定分段设置</h3>
+              <button type="button" class="pm-x" id="financeBudgetClose" aria-label="关闭">×</button>
+            </header>
+            <div class="pm-dialog-body">
+              <p class="finance-budget-tip">按生效日期分段计算：新增调额后，生效日之前的历史月份仍按旧额度统计，不会篡改历史账目。</p>
+              <div id="financeBudgetHistList" class="finance-bhist-list"></div>
+              <div class="finance-bhist-add">
+                <label class="pm-field"><span>生效日期</span><input class="input" type="date" id="financeNewBudgetFrom" required></label>
+                <label class="pm-field"><span>额定金额（元）</span><input class="input" type="number" id="financeNewBudgetAmt" min="0" max="999999" step="50" placeholder="如 400" required></label>
+                <label class="pm-field"><span>周期</span>
+                  <select class="input" id="financeNewBudgetUnit">
+                    <option value="week">元/周</option>
+                    <option value="month">元/月</option>
+                    <option value="day">元/日</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <footer class="pm-dialog-actions">
+              <button type="button" class="btn" id="financeBudgetCancel">关闭</button>
+              <button type="submit" class="btn btn-primary">添加生效记录</button>
+            </footer>
+          </form>
+        </dialog>
+        <div class="finance-card finance-detail">
+          <div class="finance-card-head"><h2>每日明细</h2><span id="financeRecordCount"></span></div>
+          <div id="financeDailyList"></div>
+          <button type="button" class="finance-more" id="financeMore" hidden>显示更多</button>
+        </div>
+        <details class="finance-card finance-archive" id="financeArchive" hidden>
+          <summary><span>历史月度记录</span><span id="financeArchiveCount"></span></summary>
+          <p class="finance-status">这些记录只有月份，单独保存在这里。</p>
+          <div id="financeMonthlyList"></div>
+        </details>
+      </section>
+
+      <!-- 设置 -->
+      <section class="page" id="page-settings">
+        <header class="page-head">
+          <div>
+            <h1>设置</h1>
+            <p class="page-sub">AI 模型配置 · GitHub Token · 本地数据管理</p>
+          </div>
+        </header>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="chart-title">AI 服务配置</div>
+            <label class="field-label">模型服务商（预设模板）</label>
+            <select class="input" id="setProvider"></select>
+            <label class="field-label">Base URL</label>
+            <input class="input" id="setBaseUrl" placeholder="https://api.deepseek.com/v1">
+            <label class="field-label">模型名称</label>
+            <input class="input" id="setModel" placeholder="deepseek-chat">
+            <label class="field-label">API Key</label>
+            <input class="input" type="password" id="setApiKey" placeholder="sk-...">
+            <div class="row2">
+              <div>
+                <label class="field-label">Agent 历史上下文预算（约 tokens）</label>
+                <input class="input" type="number" id="setAgentContextTokens" min="4000" max="800000" step="1000" list="agentContextPresets" value="32000">
+                <datalist id="agentContextPresets"><option value="8000"><option value="16000"><option value="32000"><option value="64000"><option value="128000"><option value="256000"><option value="512000"><option value="800000"></datalist>
+              </div>
+              <div>
+                <label class="field-label">单次最大输出（tokens）</label>
+                <input class="input" type="number" id="setAgentOutputTokens" min="1024" max="32768" step="512" value="4096">
+              </div>
+            </div>
+            <label class="field-label">DeepSeek Agent 推理模式</label>
+            <select class="input" id="setAgentThinkingMode">
+              <option value="disabled">关闭（推荐，工具调用更稳定）</option>
+              <option value="enabled">开启（复杂推理，消耗更多输出预算）</option>
+            </select>
+            <div class="row">
+              <button class="btn btn-primary" id="setSave">保存配置</button>
+              <button class="btn" id="setTest">测试连接</button>
+              <span class="test-result" id="setTestResult"></span>
+            </div>
+            <div class="hint">支持 OpenAI 兼容接口。默认保留约 32K tokens 历史；可按模型能力调整，数值越大，请求耗时与费用可能越高。DeepSeek V4 可设置更高预算，但还需为系统提示、工具定义和模型输出预留空间。</div>
+          </div>
+          <div class="settings-card">
+            <div class="chart-title">Agent 个性化资料</div>
+            <label class="check"><input type="checkbox" id="setAgentProfileEnabled"> 允许 Agent 只读使用以下资料</label>
+            <div class="row2" style="margin-top:10px">
+              <div><label class="field-label">希望如何称呼你</label><input class="input" id="setAgentName" placeholder="例如：管理员、泊舟"></div>
+              <div><label class="field-label">身份 / 主要角色</label><input class="input" id="setAgentRole" placeholder="例如：研究生、开发者"></div>
+            </div>
+            <div class="row2">
+              <div><label class="field-label">通常起床</label><input class="input" type="time" id="setAgentWake"></div>
+              <div><label class="field-label">通常入睡</label><input class="input" type="time" id="setAgentSleep"></div>
+            </div>
+            <label class="field-label">常规工作 / 学习时段</label>
+            <input class="input" id="setAgentWorkHours" placeholder="例如：工作日 09:00–18:00">
+            <label class="field-label">高效时段</label>
+            <input class="input" id="setAgentFocus" placeholder="例如：上午 09:00–11:30">
+            <label class="field-label">偏好与约束</label>
+            <textarea class="input" id="setAgentNotes" rows="3" maxlength="240" placeholder="例如：午后需要休息；晚上只安排轻量任务"></textarea>
+            <button class="btn btn-primary" id="setAgentProfileSave">保存个性化资料</button>
+            <div class="hint">仅将这里主动填写的字段加入 Agent 上下文；API Key、GitHub Token、Zotero 凭据及本地路径不会提供给模型。</div>
+          </div>
+          <div class="settings-card">
+            <div class="chart-title">GitHub 配置</div>
+            <label class="field-label">Personal Access Token（可选，提升限流至 5000 次/小时）</label>
+            <input class="input" type="password" id="setGhToken" placeholder="ghp_...">
+            <button class="btn" id="setGhSave">保存</button>
+            <div class="hint">不配置也可匿名使用（限 60 次/小时）。获取：GitHub → Settings → Developer settings → Tokens。</div>
+          </div>
+          <div class="settings-card zotero-settings-card">
+            <div class="chart-title">Zotero 只读同步</div>
+            <div class="row2">
+              <div>
+                <label class="field-label">文献库类型</label>
+                <select class="input" id="setZoteroType">
+                  <option value="users">个人文献库</option>
+                  <option value="groups">群组文献库</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Library ID</label>
+                <input class="input" id="setZoteroLibraryId" placeholder="数字 ID">
+              </div>
+            </div>
+            <label class="field-label">API Key（仅用于读取）</label>
+            <input class="input" type="password" id="setZoteroApiKey" placeholder="Zotero API Key">
+            <label class="field-label">Collection Key（可选）</label>
+            <input class="input" id="setZoteroCollection" placeholder="留空则同步整个文献库">
+            <div class="row">
+              <button class="btn" id="setZoteroTest">测试只读连接</button>
+              <button class="btn btn-primary" id="setZoteroSync">同步到文献中心</button>
+              <span class="test-result" id="setZoteroResult"></span>
+            </div>
+            <div class="hint">只读取条目、分类和标签；不会修改或删除 Zotero 中的任何内容。Library ID 可在 Zotero API Keys 页面查看。</div>
+          </div>
+          <div class="settings-card">
+            <div class="chart-title">文献界面</div>
+            <label class="field-label">文献字号</label>
+            <div class="seg" id="setLitFont">
+              <button class="seg-btn" data-f="small">小</button>
+              <button class="seg-btn active" data-f="medium">中</button>
+              <button class="seg-btn" data-f="large">大</button>
+            </div>
+            <div class="hint">文献列表、详情与分类树的字号三档切换；三栏宽度可在文献页拖动分隔条调整、点击栏头 ◀ 折叠。</div>
+          </div>
+          <div class="settings-card">
+            <div class="chart-title">桌面宠物</div>
+            <label class="check"><input type="checkbox" id="setPetEnabled"> 启用桌面宠物（塞西）</label>
+            <div class="row" style="margin-top:10px">
+              <label class="field-label" style="margin:0">头像</label>
+              <select class="input" id="setPetAvatar" style="flex:1">
+                <option value="frog">奶蛙 · 弯腰爆笑</option>
+                <option value="sprite">塞西 · 小机器人</option>
+                <option value="xaihi-half">塞西 · 半身像</option>
+                <option value="xaihi-full">塞西 · 全身像</option>
+                <option value="custom">自定义图片…</option>
+              </select>
+              <button class="btn" id="setPetPick">选择图片</button>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <label class="field-label" style="margin:0">位置</label>
+              <select class="input" id="setPetPosition" style="flex:1">
+                <option value="bottom-right">右下角</option>
+                <option value="bottom-left">左下角</option>
+              </select>
+            </div>
+            <div class="hint">点击宠物可展开聊天框与 AI 助手对话；自定义头像需选择本地图片（PNG/JPG，限 5MB）。</div>
+          </div>
+          <section class="settings-card ach-data-card" id="setWorkbenchAssets">
+            <div class="chart-title">手机同步控制台</div>
+            <label class="check"><input type="checkbox" id="setWorkbenchRemote"> 允许手机通过移动数据或 Wi-Fi 同步</label>
+            <div class="hint" id="setWorkbenchSyncStatus" role="status"></div>
+            <label class="check"><input type="checkbox" id="setAutoLaunch"> 登录 Windows 后自动打开科研工作台</label>
+            <label class="field-label" for="setWorkbenchSyncAddress">手机连接地址</label>
+            <div class="row">
+              <div class="code-line" id="setWorkbenchSyncAddress" style="flex:1;word-break:break-all"></div>
+              <button class="btn" id="setWorkbenchCopyAddress">复制地址</button>
+              <button class="btn" id="setWorkbenchCopyPassword">复制同步密码</button>
+              <button class="btn" id="setWorkbenchCopyPairing" title="复制包含地址与密码的一键配对口令">一键配对口令</button>
+            </div>
+            <div class="hint">APK 中填一次地址和密码，即可同步科研日程、基金和每日余额。电脑需联网，工作台可最小化运行。</div>
+            <details style="margin-top:10px">
+              <summary>固定地址设置</summary>
+              <div class="row" style="margin-top:8px;flex-wrap:wrap">
+                <input class="input" type="url" id="setWorkbenchHost" placeholder="https://你的域名.ngrok-free.dev" aria-label="固定 HTTPS 地址" style="flex:1;min-width:240px">
+                <input class="input" type="password" id="setWorkbenchToken" autocomplete="new-password" placeholder="ngrok Authtoken（保留原值可留空）" aria-label="ngrok Authtoken" style="flex:1;min-width:235px">
+                <button class="btn" id="setWorkbenchSave">保存固定地址</button>
+              </div>
+            </details>
+            <div class="field-label" style="margin-top:12px">手机同步状态</div>
+            <div class="hint" id="setWorkbenchDeviceStatus" role="status" style="white-space:pre-line">还没有手机连接过</div>
+            <div class="field-label" style="margin-top:12px">天天基金与资产历史</div>
+            <div class="hint" id="setWorkbenchFundStatus" role="status"></div>
+            <div class="row" style="margin-top:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" id="setWorkbenchRefresh">刷新天天基金</button>
+              <button class="btn" id="setWorkbenchOpenData">打开资产数据目录</button>
+              <button class="btn" id="setWorkbenchExport">导出资产历史 CSV</button>
+            </div>
+          </section>
+          <div class="settings-card ach-data-card">
+            <div class="chart-title">本地数据 / 独立数据文件夹</div>
+            <label class="field-label">当前数据目录（全部数据保存在本机，一个文件夹即可整体拷走）</label>
+            <div class="code-line" id="setDataDir"></div>
+            <div class="row">
+              <button class="btn" id="setOpenDir">打开目录</button>
+              <button class="btn" id="setBackup">立即备份</button>
+              <button class="btn btn-primary" id="setDataSwitch">更换数据文件夹…</button>
+              <button class="btn" id="setDataCopy">复制到文件夹…</button>
+              <button class="btn" id="setDataRestore">从文件夹还原…</button>
+              <button class="btn" id="setDataReset">恢复默认目录</button>
+            </div>
+            <div class="hint">
+              · <b>更换数据文件夹</b>：选一个空文件夹，现有数据整体搬过去；选一个已有数据的文件夹，则直接挂载使用（拷回来的文件夹接上就能用）。原数据不删除，位置会记住，重启后仍生效。<br>
+              · <b>复制到文件夹</b>：生成一份完整副本（含 manifest.json），可拷到 U 盘 / 网盘 / 另一台电脑。<br>
+              · <b>从文件夹还原</b>：用副本里的数据覆盖当前全部数据；还原前会自动备份当前数据到 backups 目录。
+            </div>
+          </div>
+          <div class="settings-card">
+            <div class="chart-title">侧边栏显示项</div>
+            <p class="hint">勾选左侧导航要显示哪些功能。「今日科研」「待办事项」和「设置」始终保留，改动立即生效，并随数据一起备份、复制与还原。</p>
+            <div class="ach-nav-toggles" id="setNavVisible"></div>
+          </div>
+          <div class="settings-card">
+            <div class="chart-title">启动偏好</div>
+            <label class="form-label" for="setStartupPage">启动页面</label>
+            <select class="input" id="setStartupPage">
+              <option value="today">今日科研</option>
+                <option value="tasks">待办事项</option>
+                <option value="pm">科研条目</option>
+            </select>
+            <div class="ach-nav-toggles">
+              <label class="ach-nav-toggle"><input type="checkbox" id="setStartupAnimation"><span>播放开场动画</span></label>
+            </div>
+            <button class="btn" type="button" id="setStartupSave">保存启动偏好</button>
+            <p class="hint">下次打开工作台时生效。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 时间规划 -->
+      <section class="page" id="page-time">
+        <header class="page-head">
+          <div>
+            <h1>时间规划</h1>
+            <p class="page-sub" id="timeDate"></p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="timeLogBtn">＋ 记录时间块</button>
+          </div>
+        </header>
+        <div class="stat-strip" id="timeStatStrip"></div>
+        <div class="time-grid">
+          <div class="chart-card pomo-card">
+            <div class="chart-title">番茄钟</div>
+            <div class="pomo-layout">
+              <div class="pomo-ring-wrap">
+                <svg class="pomo-ring" id="pomoRing" viewBox="0 0 220 220" aria-hidden="true">
+                  <circle class="pomo-ring-track" cx="110" cy="110" r="96"></circle>
+                  <circle class="pomo-ring-progress" id="pomoRingProgress" cx="110" cy="110" r="96"></circle>
+                </svg>
+                <div class="pomo-ring-center">
+                  <strong id="pomoTime">25:00</strong>
+                  <span id="pomoStatus">READY / 待开始</span>
+                </div>
+              </div>
+              <div class="pomo-controls">
+                <label class="field-label">专注时长（分钟）</label>
+                <input class="input" type="number" id="pomoFocusMin" min="1" max="120" value="25">
+                <label class="field-label">休息时长（分钟）</label>
+                <input class="input" type="number" id="pomoBreakMin" min="1" max="60" value="5">
+                <label class="field-label">分类</label>
+                <div class="seg" id="pomoCategory">
+                  <button class="seg-btn active" data-c="focus">专注</button>
+                  <button class="seg-btn" data-c="work">工作</button>
+                  <button class="seg-btn" data-c="study">学习</button>
+                  <button class="seg-btn" data-c="reading">阅读</button>
+                  <button class="seg-btn" data-c="writing">写作</button>
+                </div>
+                <p class="pomo-meta" id="pomoTask" hidden></p>
+                <div class="pomo-actions">
+                  <button class="btn btn-primary" id="pomoStart">开始</button>
+                  <button class="btn" id="pomoPause" disabled>暂停</button>
+                  <button class="btn" id="pomoReset" disabled>重置</button>
+                </div>
+                <div class="pomo-meta">今日完成 <b id="pomoDoneCount">0</b> 个番茄 · 专注 <b id="pomoDoneMin">0</b> 分钟</div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">每日时间分布</div>
+            <div class="chart" id="distDaily"></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="chart-title">每周时间分布</div>
+            <div class="chart" id="distWeekly"></div>
+          </div>
+        </div>
+        <div class="chart-card time-log-card">
+          <div class="chart-title">手动时间块记录</div>
+          <div class="row time-log-form" id="timeLogForm">
+            <select class="input" id="timeLogCategory">
+              <option value="work">工作</option>
+              <option value="study">学习</option>
+              <option value="life">生活</option>
+              <option value="rest">休息</option>
+              <option value="sport">运动</option>
+            </select>
+            <input class="input" type="number" id="timeLogMinutes" min="1" max="1440" placeholder="时长（分钟）">
+            <input class="input" id="timeLogNote" placeholder="备注（可选）">
+            <button class="btn btn-primary" id="timeLogSave">记录</button>
+          </div>
+          <div class="time-log-list" id="timeLogList"></div>
+        </div>
+      </section>
+
+      <!-- 每日计划 -->
+      <section class="page" id="page-dailyPlan">
+        <header class="page-head">
+          <div>
+            <h1>日程与待办</h1>
+            <p class="page-sub">按日 / 按周排程 · 每日/每周模板 · 可一键转为任务</p>
+          </div>
+          <div class="head-actions">
+            <div class="seg schedule-page-tabs" role="tablist" aria-label="日程与待办视图切换">
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-schedule-tab="tasks">任务与甘特图</button>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-schedule-tab="dailyPlan">每日排程</button>
+            </div>
+            <div class="seg" id="planMode">
+              <button class="seg-btn active" data-m="day">按日</button>
+              <button class="seg-btn" data-m="week">按周</button>
+              <button class="seg-btn" data-m="templates">模板</button>
+            </div>
+            <input type="date" class="input" id="planDate">
+            <button class="btn" id="planOpenTimer" type="button">专注计时</button>
+            <button class="btn btn-primary" id="planAddBtn">＋ 新增计划</button>
+          </div>
+        </header>
+        <div class="plan-day-view" id="planDayView">
+          <div class="plan-timeline" id="planTimeline"></div>
+        </div>
+        <div class="plan-week-view hidden" id="planWeekView">
+          <div class="plan-week-nav">
+            <button class="btn" id="planWeekPrev">← 上周</button>
+            <span id="planWeekLabel"></span>
+            <button class="btn" id="planWeekNext">下周 →</button>
+            <button class="btn" id="planWeekToday">本周</button>
+          </div>
+          <div class="plan-week-grid" id="planWeekGrid"></div>
+        </div>
+        <div class="plan-templates-view hidden" id="planTemplatesView">
+          <div class="plan-tpl-hint">模板是「固定安排」规则（如「每天 9 点上班」「每周三买菜」）。让科研助手帮你创建，或在对话中说「每天9点到10点上班」；创建后可「应用到今日」把规则派生到具体日期。</div>
+          <div class="plan-tpl-cols">
+            <div class="plan-tpl-col">
+              <div class="plan-tpl-head"><b>每日模板</b><small id="planTplDailyCount">0</small></div>
+              <div class="plan-tpl-list" id="planTplDailyList"></div>
+            </div>
+            <div class="plan-tpl-col">
+              <div class="plan-tpl-head"><b>每周模板</b><small id="planTplWeeklyCount">0</small></div>
+              <div class="plan-tpl-list" id="planTplWeeklyList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 运动健身 -->
+      <section class="page" id="page-fitness">
+        <header class="page-head">
+          <div>
+            <h1>运动健身</h1>
+            <p class="page-sub" id="fitDate"></p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="fitAddPlanBtn">＋ 新增计划</button>
+            <button class="btn btn-primary" id="fitLogBtn">＋ 记录打卡</button>
+          </div>
+        </header>
+        <div class="stat-strip" id="fitStatStrip"></div>
+        <div class="fit-grid">
+          <div class="chart-card">
+            <div class="chart-title">健身计划</div>
+            <div class="fit-plan-list" id="fitPlanList"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">近 7 天打卡记录</div>
+            <div class="fit-recent-list" id="fitRecentList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 论文阅读助手（原生页面，数据来自本地 Python 服务，经主进程转发） -->
+      <section class="page" id="page-reader">
+        <header class="page-head">
+          <div>
+            <h1>论文阅读助手</h1>
+            <p class="page-sub" id="readerSummary">正在读取推荐偏好…</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="readerPrefsBtn" type="button">推荐偏好</button>
+            <button class="btn" id="readerSettingsBtn" type="button">AI 与筛选</button>
+            <button class="btn btn-primary" id="readerRecommend" type="button">获取新推荐</button>
+          </div>
+        </header>
+
+        <div class="rd-job hidden" id="readerJob" role="status"></div>
+
+        <div class="rd-layout">
+          <aside class="rd-history" aria-label="推荐历史">
+            <div class="rd-history-head">
+              <strong>推荐历史</strong>
+              <div class="rd-history-tools">
+                <button class="rd-link" id="readerCheckAll" type="button">全选</button>
+                <button class="rd-link" id="readerClearAll" type="button">清空</button>
+              </div>
+            </div>
+            <input class="input rd-search" id="readerSearch" placeholder="搜索标题、期刊、DOI" aria-label="搜索推荐历史">
+            <div class="rd-history-list" id="readerHistory"></div>
+            <button class="rd-link rd-folder" id="readerOpenFolder" type="button">打开保存文件夹</button>
+          </aside>
+
+          <section class="rd-main">
+            <div class="rd-toolbar">
+              <div class="rd-tabs" role="tablist" aria-label="清单类型">
+                <button class="rd-tab active" id="readerBatchTab" role="tab" aria-selected="true" type="button">论文推荐 <span class="rd-count" id="readerBatchCount">0</span></button>
+                <button class="rd-tab" id="readerSelectionTab" role="tab" aria-selected="false" type="button">精读候选 <span class="rd-count" id="readerSelectionCount">0</span></button>
+              </div>
+              <div class="rd-toolbar-actions">
+                <button class="btn btn-sm" id="readerEnrich" type="button" hidden>补充 AI 摘要</button>
+                <button class="btn btn-sm" id="readerExport" type="button" disabled>导出清单</button>
+              </div>
+            </div>
+            <div class="rd-chips" id="readerSelectionHistory" hidden></div>
+            <div class="rd-meta" id="readerBatchMeta"></div>
+            <details class="rd-conditions" id="readerConditions" hidden>
+              <summary>本次推荐条件与检索说明</summary>
+              <p id="readerConditionsText"></p>
+            </details>
+            <div class="rd-cards" id="readerCards"></div>
+          </section>
+
+          <aside class="rd-pick">
+            <h3>从积累中，选精读</h3>
+            <p class="rd-pick-desc">勾选左侧几天的推荐记录，从这些论文里挑出最值得精读的几篇。</p>
+            <div class="rd-metrics">
+              <div><strong id="readerChosenDays">0</strong><span>已选日期</span></div>
+              <div><strong id="readerCandidateCount">0</strong><span>去重候选</span></div>
+            </div>
+            <label class="rd-field" for="readerPickCount">筛选几篇</label>
+            <div class="rd-stepper">
+              <button id="readerMinus" type="button" aria-label="减少篇数">−</button>
+              <input id="readerPickCount" type="number" min="1" max="10" value="2" aria-label="精读候选数量">
+              <button id="readerPlus" type="button" aria-label="增加篇数">＋</button>
+            </div>
+            <label class="rd-field" for="readerMethod">筛选方式</label>
+            <select class="input" id="readerMethod">
+              <option>AI 比较筛选</option>
+              <option>本地初筛</option>
+            </select>
+            <button class="btn btn-primary rd-shortlist" id="readerShortlist" type="button">精读筛选</button>
+            <p class="rd-note" id="readerMethodNote"></p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 推荐偏好 -->
+      <dialog class="rd-dialog rd-dialog-wide" id="readerPrefsDialog" aria-labelledby="readerPrefsTitle">
+        <div class="rd-dialog-head">
+          <div>
+            <h2 id="readerPrefsTitle">把推荐，调成你的兴趣</h2>
+            <p class="rd-dialog-sub">先定方向与数量，再收紧筛选规则。</p>
+          </div>
+          <button class="rd-dialog-close" data-rd-close type="button" aria-label="关闭推荐偏好">✕</button>
+        </div>
+        <div class="rd-preset">
+          <label for="rdProfileSelect">快速填入方案</label>
+          <select class="input" id="rdProfileSelect"><option value="">选择一个方案…</option></select>
+        </div>
+        <div class="rd-pref-nav" role="tablist" aria-label="偏好分类">
+          <button class="rd-pref-tab active" data-pref-tab="topics" type="button">方向与数量</button>
+          <button class="rd-pref-tab" data-pref-tab="rules" type="button">筛选规则</button>
+          <button class="rd-pref-tab" data-pref-tab="journals" type="button">期刊与方案</button>
+        </div>
+        <div class="rd-dialog-body">
+          <div class="rd-pref-panel" data-pref-panel="topics">
+            <div class="rd-pref-grid">
+              <div class="rd-pref-card">
+                <h3>光热 CO₂ 甲烷化</h3>
+                <p>关注光热催化与甲烷生成</p>
+                <label for="rdPrefPhotoCount">每次篇数（0 表示不推荐）</label>
+                <input class="input" type="number" id="rdPrefPhotoCount" min="0" max="10" value="4">
+                <label for="rdPrefPhotoFocus">重点关注</label>
+                <select class="input" id="rdPrefPhotoFocus">
+                  <option value="all">不限细分方向</option>
+                  <option value="interface">界面与载体</option>
+                  <option value="defect">缺陷与活性位</option>
+                  <option value="mechanism">机理与原位表征</option>
+                  <option value="structure">结构与传热设计</option>
+                </select>
+              </div>
+              <div class="rd-pref-card">
+                <h3>CO₂ 电还原</h3>
+                <p>可按目标产物缩小范围</p>
+                <label for="rdPrefElectroCount">每次篇数（0 表示不推荐）</label>
+                <input class="input" type="number" id="rdPrefElectroCount" min="0" max="10" value="1">
+                <label for="rdPrefElectroFocus">目标产物</label>
+                <select class="input" id="rdPrefElectroFocus">
+                  <option value="all">不限产物</option>
+                  <option value="c2">C₂+ / 多碳产物</option>
+                  <option value="co">CO / 一氧化碳</option>
+                  <option value="formate">甲酸 / 甲酸盐</option>
+                  <option value="methane">甲烷</option>
+                </select>
+              </div>
+            </div>
+            <div class="rd-pref-card rd-mt">
+              <h3>CO₂ 还原制甲醇</h3>
+              <p>关注光催化或光热催化生成甲醇</p>
+              <div class="rd-pref-grid">
+                <div>
+                  <label for="rdPrefMethanolCount">每次篇数（0 表示不推荐）</label>
+                  <input class="input" type="number" id="rdPrefMethanolCount" min="0" max="10" value="2">
+                </div>
+                <div>
+                  <label for="rdPrefMethanolFocus">催化方式</label>
+                  <select class="input" id="rdPrefMethanolFocus">
+                    <option value="all">光催化或光热催化</option>
+                    <option value="photo">光催化</option>
+                    <option value="photothermal">光热催化</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="rd-pref-grid">
+              <div>
+                <label for="rdPrefYears">发表时间</label>
+                <select class="input" id="rdPrefYears">
+                  <option value="1">近 1 年</option>
+                  <option value="3">近 3 年</option>
+                  <option value="5">近 5 年</option>
+                  <option value="10">近 10 年（回溯）</option>
+                </select>
+              </div>
+              <div>
+                <label for="rdPrefType">论文类型</label>
+                <select class="input" id="rdPrefType">
+                  <option value="research">原创研究优先</option>
+                  <option value="mixed">研究与综述混合</option>
+                  <option value="review">只看综述 / 观点</option>
+                </select>
+              </div>
+            </div>
+            <p class="rd-help">类型按标题和摘要识别；“原创研究优先”排除明确综述，未确认类型仍会标注。近 10 年用于回溯，并不代表自动识别经典论文。</p>
+          </div>
+
+          <div class="rd-pref-panel" data-pref-panel="rules" hidden>
+            <div class="rd-pref-grid">
+              <div>
+                <label for="rdPrefInclude">希望包含的关键词</label>
+                <textarea class="input" id="rdPrefInclude" rows="3" placeholder="例如：interface, operando, nickel"></textarea>
+              </div>
+              <div>
+                <label for="rdPrefExclude">排除的关键词</label>
+                <textarea class="input" id="rdPrefExclude" rows="3" placeholder="例如：oxidation, membrane"></textarea>
+              </div>
+            </div>
+            <p class="rd-help">用逗号或换行分隔，对三个方向都生效。支持原位、界面、缺陷等常用中文词；其他词建议使用论文中的英文。排除词优先。</p>
+            <div class="rd-pref-grid">
+              <div>
+                <label for="rdPrefKeywordMode">包含词匹配方式</label>
+                <select class="input" id="rdPrefKeywordMode">
+                  <option value="any">命中任意一个即可</option>
+                  <option value="all">必须全部命中</option>
+                </select>
+              </div>
+              <div>
+                <label for="rdPrefRanking">推荐排序</label>
+                <select class="input" id="rdPrefRanking">
+                  <option value="balanced">综合匹配</option>
+                  <option value="newest">最新发表优先</option>
+                  <option value="learning">机理与方法线索优先</option>
+                </select>
+              </div>
+            </div>
+            <label class="rd-check"><input id="rdPrefAbstract" type="checkbox">只推荐有摘要的论文，方便生成总结与中译</label>
+            <label class="rd-check"><input id="rdPrefSeen" type="checkbox" checked>排除已经推荐过的论文</label>
+            <p class="rd-help">方向、关键词与期刊限制都会实际参与筛选。候选不足时显示实际篇数；排序是元数据与关键词判断，不是全文质量评分。</p>
+          </div>
+
+          <div class="rd-pref-panel" data-pref-panel="journals" hidden>
+            <div class="rd-pref-grid">
+              <div>
+                <label for="rdPrefJournals">只从这些期刊推荐（留空用优先期刊池）</label>
+                <textarea class="input" id="rdPrefJournals" rows="3" placeholder="ACS Catalysis&#10;Applied Catalysis B: Environment and Energy"></textarea>
+              </div>
+              <div>
+                <label for="rdPrefExcludedJournals">排除这些期刊</label>
+                <textarea class="input" id="rdPrefExcludedJournals" rows="3" placeholder="每行一个英文期刊全称"></textarea>
+              </div>
+            </div>
+            <label class="rd-check"><input id="rdPrefStrict" type="checkbox">严格材料 / 催化中科院一区</label>
+            <p class="rd-help">严格模式以导入的分区年份、学科和来源为准；指定期刊也需要通过分区校验。未核实分区不当作一区。</p>
+            <details class="rd-pool">
+              <summary>查看默认优先期刊池</summary>
+              <div class="rd-pool-body" id="rdJournalPool"></div>
+            </details>
+            <div class="rd-save-profile">
+              <label for="rdProfileName">保存为常用方案<input class="input" id="rdProfileName" maxlength="40" placeholder="例如：铜基多碳产物"></label>
+              <button class="btn" id="rdSaveProfile" type="button">保存方案</button>
+            </div>
+            <p class="rd-help">同名保存会更新该方案。方案只保存推荐条件，AI 服务设置独立保留。</p>
+          </div>
+        </div>
+        <div class="rd-dialog-foot">
+          <span class="rd-total" id="rdPrefTotal">每批 5 篇</span>
+          <div class="rd-dialog-actions">
+            <button class="btn" data-rd-close type="button">取消</button>
+            <button class="btn btn-primary" id="rdApplyPrefs" type="button">保存并应用</button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- AI 与筛选设置 -->
+      <dialog class="rd-dialog" id="readerSettingsDialog" aria-labelledby="readerSettingsTitle">
+        <div class="rd-dialog-head">
+          <div>
+            <h2 id="readerSettingsTitle">AI 与筛选设置</h2>
+            <p class="rd-dialog-sub">AI 只依据公开题目与摘要，阅读与笔记仍在你自己的工具里。</p>
+          </div>
+          <button class="rd-dialog-close" data-rd-close type="button" aria-label="关闭设置">✕</button>
+        </div>
+        <div class="rd-dialog-body">
+          <label class="rd-check"><input id="rdAutoBrief" type="checkbox" checked>新推荐自动生成 AI 总结与中译</label>
+          <label for="rdBackend">AI 服务</label>
+          <select class="input" id="rdBackend">
+            <option>Codex CLI（现有账号）</option>
+            <option>独立 AI 接口</option>
+          </select>
+          <p class="rd-help" id="rdBackendNote">使用已有账号和额度，不需要打开 Codex 界面。</p>
+          <div class="rd-api hidden" id="rdApiFields">
+            <label for="rdEndpoint">接口地址</label>
+            <input class="input" id="rdEndpoint" type="url" placeholder="https://…/v1" autocomplete="off">
+            <label for="rdModel">模型名称</label>
+            <input class="input" id="rdModel" autocomplete="off">
+            <label for="rdApiKey">API Key（仅本次窗口保留）</label>
+            <input class="input" id="rdApiKey" type="password" autocomplete="off">
+          </div>
+          <p class="rd-help">获取推荐、补充翻译或精读筛选时，会把相关标题与摘要发送到该服务；旧笔记不会发送，独立接口可能另行收费。密钥不写入磁盘。</p>
+          <div class="rd-zone-row">
+            <button class="btn btn-sm" id="readerZoneBtn" type="button">期刊分区清单</button>
+            <span class="rd-help" id="rdZoneStatus">分区未核实的条目将明确标注</span>
+          </div>
+        </div>
+        <div class="rd-dialog-foot">
+          <span class="rd-help" id="rdZoneImportCount"></span>
+          <div class="rd-dialog-actions">
+            <button class="btn" data-rd-close type="button">取消</button>
+            <button class="btn btn-primary" id="rdSaveSettings" type="button">保存设置</button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- 期刊分区导入 -->
+      <dialog class="rd-dialog" id="readerZoneDialog" aria-labelledby="readerZoneTitle">
+        <div class="rd-dialog-head">
+          <div>
+            <h2 id="readerZoneTitle">期刊分区</h2>
+            <p class="rd-dialog-sub">以你导入的版本和来源为依据，没有记录的显示“分区待核实”。</p>
+          </div>
+          <button class="rd-dialog-close" data-rd-close type="button" aria-label="关闭分区">✕</button>
+        </div>
+        <div class="rd-dialog-body">
+          <p class="rd-help" id="rdZoneCount"></p>
+          <div class="rd-code">CSV 列名：journal, edition_year, category, zone, source<br>英文期刊全称 / 分区版本年份 / 学科 / 分区数字 / 可核查来源</div>
+          <p class="rd-help">严格模式只选材料或催化学科的一区记录，不用 JCR Q1 代替中科院一区。导入新清单会替换当前分区资料。</p>
+          <input class="rd-file" id="rdZoneFile" type="file" accept=".csv" aria-label="导入期刊分区CSV">
+        </div>
+        <div class="rd-dialog-foot">
+          <span></span>
+          <div class="rd-dialog-actions">
+            <button class="btn" id="rdOpenZoneSite" type="button">官方分区平台</button>
+            <button class="btn btn-primary" id="rdImportZones" type="button">导入分区清单</button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- 导出清单 -->
+      <dialog class="rd-dialog" id="readerExportDialog" aria-labelledby="readerExportTitle">
+        <div class="rd-dialog-head">
+          <div>
+            <h2 id="readerExportTitle">导出当前清单</h2>
+            <p class="rd-dialog-sub">清单已自动保存，也可以另外下载一份。</p>
+          </div>
+          <button class="rd-dialog-close" data-rd-close type="button" aria-label="关闭导出">✕</button>
+        </div>
+        <div class="rd-dialog-body">
+          <div class="rd-export">
+            <button data-export="md" type="button">Markdown 清单<small>便于复制到笔记、文献管理或其他阅读工具</small></button>
+            <button data-export="csv" type="button">CSV 表格<small>题目、期刊、年份、DOI 与筛选理由</small></button>
+            <button data-export="json" type="button">JSON 原始记录<small>完整推荐数据，方便备份和后续处理</small></button>
+            <button id="rdCopyList" type="button">复制题目与 DOI<small>直接带到你自己的阅读流程</small></button>
+          </div>
+        </div>
+      </dialog>
+      <section class="page companion-chat" id="page-assistant" aria-labelledby="assistantPageTitle">
+        <header class="companion-head assistant-head">
+          <div class="companion-brand">
+            <span class="assistant-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 3.5 11.9 9 17.5 11l-5.6 2L10 18.5 8.1 13l-5.6-2 5.6-2ZM18.5 2v5M16 4.5h5M18 16v5m-2.5-2.5h5"/></svg></span>
+            <div class="companion-identity">
+              <h1 class="companion-title" id="assistantPageTitle">AI 问答</h1>
+              <div class="companion-status" id="assistantModelLabel" role="status"></div>
+            </div>
+          </div>
+          <div class="assistant-tools">
+            <button type="button" id="assistantSessionsBtn" title="会话列表" aria-label="会话列表"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 5.3L4 20l4.2-1.3M12 7v5l3 2"/></svg><span>历史</span></button>
+            <button type="button" id="assistantExport" title="导出对话" aria-label="导出对话"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m-4-4 4 4 4-4M5 15v5h14v-5"/></svg><span>导出</span></button>
+            <button type="button" id="assistantNew" title="新建对话" aria-label="新建对话"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新建对话</span></button>
+          </div>
+        </header>
+        <div class="companion-context" id="assistantScopeBar" hidden>
+          <span id="assistantResearchScope"></span>
+          <button class="btn" type="button" id="assistantBackToEntry">返回条目</button>
+        </div>
+        <div class="chat-body" id="chatBody" role="log" aria-label="对话消息"></div>
+        <div class="companion-footer">
+          <div class="chat-input-row companion-composer">
+            <textarea class="chat-input" id="chatInput" rows="1" aria-label="输入消息" placeholder="输入科研问题，或告诉我你想处理的待办…"></textarea>
+            <button type="button" class="companion-send" id="chatSend" title="发送" aria-label="发送" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+          </div>
+          <div class="companion-footer-note"><span>聊天记录保存在本机</span><span>Enter 发送 · Shift+Enter 换行</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Agent 任务中心 -->
+  <div class="drawer-mask hidden" id="agentTaskMask"></div>
+  <aside class="task-center-drawer" id="agentTaskDrawer" aria-label="Agent 任务中心">
+    <div class="task-center-head">
+      <div><span>AGENT OPERATIONS</span><h2>任务中心</h2><p>规划、执行、验证与人工介入记录</p></div>
+      <button class="btn-ghost" id="agentTaskClose">✕</button>
+    </div>
+    <div class="task-center-tools">
+      <div class="seg" id="agentTaskFilter">
+        <button class="seg-btn active" data-state="all">全部</button>
+        <button class="seg-btn" data-state="active">进行中</button>
+        <button class="seg-btn" data-state="needs_input">需处理</button>
+        <button class="seg-btn" data-state="done">已完成</button>
+      </div>
+      <button class="btn" id="agentTaskClear">清理已完成</button>
+    </div>
+    <div class="task-center-body">
+      <div class="task-center-list" id="agentTaskList"></div>
+      <div class="task-center-detail" id="agentTaskDetailPanel"><div class="empty-tip">从左侧选择一项任务查看执行轨迹</div></div>
+    </div>
+  </aside>
+
+  <dialog class="pm-dialog" id="researchQuick" aria-labelledby="researchQuickTitle">
+    <header class="pm-dialog-head"><h3 id="researchQuickTitle">快速查找</h3><button type="button" class="pm-x" id="closeResearchQuick" aria-label="关闭">×</button></header>
+    <div class="pm-dialog-body">
+      <p class="pm-hint" id="researchQuickHint"></p>
+      <input class="input" id="researchQuickInput" type="search" aria-label="查找关键词" placeholder="输入关键词" maxlength="200">
+      <div id="researchQuickResults" aria-live="polite"></div>
+    </div>
+  </dialog>
+
+  <!-- 会话列表弹窗 -->
+  <div class="modal-mask hidden" id="assistantSessionsModal">
+    <div class="modal">
+      <h3>会话列表</h3>
+      <div class="assistant-session-list" id="assistantSessionList"></div>
+      <div class="modal-actions"><button class="btn" type="button" id="assistantSessionsClose">返回问答</button></div>
+    </div>
+  </div>
+
+  <!-- 任务弹窗 -->
+  <dialog class="rp-dialog" id="projectDialog" aria-labelledby="projectDialogTitle">
+    <form id="projectForm">
+      <h2 id="projectDialogTitle">新建科研项目</h2>
+      <label>项目名称 <input class="input" id="rpName" required maxlength="160" autofocus placeholder="例如：投稿论文、组会汇报、青年基金"></label>
+      <div class="rp-form-columns">
+        <label>项目类型 <select class="input" id="rpType">
+          <option value="paper">写论文</option><option value="slides">做 PPT</option><option value="grant">写基金</option><option value="custom">自定义</option>
+        </select></label>
+        <label>最终截止日 <input class="input" type="date" id="rpDue"></label>
+      </div>
+      <label>交付目标 <textarea class="input" id="rpGoal" rows="3" maxlength="2000" placeholder="交给谁、交什么、达到什么标准"></textarea></label>
+      <label>项目状态 <select class="input" id="rpStatus"><option value="active">进行中</option><option value="done">已交付</option></select></label>
+      <div class="rp-folder-actions">
+        <button class="btn" type="button" id="rpPickFolder">关联文件夹</button>
+        <button class="btn hidden" type="button" id="rpClearFolder">取消关联</button>
+        <span class="rp-muted" id="rpFolderLabel"></span>
+      </div>
+      <div class="rp-template-tools">
+        <label><input type="checkbox" id="rpApplyTemplate"> 带入项目模板的里程碑</label>
+        <p class="rp-muted" id="rpTemplatePreview"></p>
+      </div>
+      <div class="rp-dialog-actions"><button class="btn btn-danger hidden" id="rpDelete" type="button">删除项目</button><button class="btn" type="button" data-close-dialog>取消</button><button class="btn btn-primary" type="submit">保存项目</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="rp-dialog" id="milestoneDialog" aria-labelledby="milestoneDialogTitle">
+    <form id="milestoneForm">
+      <h2 id="milestoneDialogTitle">里程碑</h2>
+      <label>名称 <input class="input" id="rmName" required maxlength="160" autofocus></label>
+      <div class="rp-form-columns">
+        <label>状态 <select class="input" id="rmStatus"><option value="todo">待开始</option><option value="doing">进行中</option><option value="blocked">受阻</option><option value="done">已完成</option></select></label>
+        <label>截止日 <input class="input" type="date" id="rmDue"></label>
+      </div>
+      <label>完成标准 <textarea class="input" id="rmCriterion" rows="2" maxlength="1000"></textarea></label>
+      <label>卡点 / 下一步 <textarea class="input" id="rmNote" rows="2" maxlength="1500" placeholder="例如：等合作者发图，周一跟进"></textarea></label>
+      <div class="rp-dialog-actions"><button class="btn btn-danger hidden" type="button" id="rmDelete">删除里程碑</button><button class="btn" type="button" data-close-dialog>取消</button><button class="btn btn-primary" type="submit">保存</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="rp-dialog" id="assetDialog" aria-labelledby="assetDialogTitle">
+    <form id="assetForm">
+      <h2 id="assetDialogTitle">记录交付文件版本</h2>
+      <label>版本名称 <input class="input" id="raName" required maxlength="160" autofocus placeholder="例如：导师审阅版、组会定稿、已提交版"></label>
+      <div class="rp-folder-actions"><button class="btn" type="button" id="raPick">选择本地文件</button><span class="rp-muted" id="raFile"></span></div>
+      <p class="rp-muted">这里保存文件位置。需要保留旧版本时，请先另存文件，再记录该版本。</p>
+      <div class="rp-dialog-actions"><button class="btn" type="button" data-close-dialog>取消</button><button class="btn btn-primary" type="submit">保存版本</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="rp-dialog" id="rpVersionDialog" aria-labelledby="rpVersionTitle">
+    <form id="rpVersionForm">
+      <h2 id="rpVersionTitle">保存阶段版本</h2>
+      <p class="rp-muted" id="rpVersionFile"></p>
+      <label>版本名称 <input class="input" id="rpVersionName" required maxlength="160" autofocus placeholder="例如：导师审阅版"></label>
+      <label>版本说明 <textarea class="input" id="rpVersionNote" maxlength="1500" rows="2"></textarea></label>
+      <p class="rp-muted" id="rpVersionStatus" role="status"></p>
+      <div class="rp-dialog-actions"><button class="btn" type="button" id="rpVersionCancel">取消</button><button class="btn btn-primary" type="submit">保存副本</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="rp-dialog rp-archive-dialog" id="rpArchiveDialog" aria-labelledby="rpArchiveTitleDialog">
+    <form id="rpArchiveForm">
+      <h2 id="rpArchiveTitleDialog">整理并导出项目</h2>
+      <p class="rp-muted" id="rpArchiveCount"></p>
+      <div class="rp-folder-actions">
+        <button class="btn" type="button" id="rpArchiveAll">全选文件</button>
+        <button class="btn" type="button" id="rpArchiveNone">取消全选</button>
+        <input class="input" id="rpArchiveFilter" type="search" placeholder="筛选文件" aria-label="筛选归档文件">
+      </div>
+      <div class="rp-archive-list" id="rpArchiveFiles"></div>
+      <label>整理摘要 <textarea class="input" id="rpArchiveSummary" maxlength="16000" rows="5" placeholder="可填写交付成果和过程说明"></textarea></label>
+      <p class="rp-muted">生成 AI 草稿时，会将项目记录和所选文件名发给已配置的 AI 服务。导出会一并保存里程碑、待办和过程记录。</p>
+      <p class="rp-muted" id="rpArchiveStatus" role="status"></p>
+      <div class="rp-dialog-actions">
+        <button class="btn" type="button" id="rpArchiveAi">生成 AI 草稿</button>
+        <button class="btn" type="button" id="rpArchiveCancel">取消</button>
+        <button class="btn btn-primary" type="submit">选择位置并导出</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="rp-dialog rp-archive-dialog" id="rpAiDialog" aria-labelledby="rpAiTitle">
+    <form id="rpAiForm">
+      <h2 id="rpAiTitle">AI 项目助手</h2>
+      <label>草稿类型 <select class="input" id="rpAiPurpose">
+        <option value="plan">阶段计划</option><option value="next">下一步建议</option><option value="progress">汇报与周报草稿</option>
+      </select></label>
+      <p class="rp-muted">生成草稿会把本项目的里程碑、待办、日程和过程记录发给已配置的 AI 服务。</p>
+      <label>草稿 <textarea class="input" id="rpAiText" maxlength="12000" rows="8"></textarea></label>
+      <p class="rp-muted" id="rpAiStatus" role="status"></p>
+      <div class="rp-dialog-actions"><button class="btn" type="button" id="rpAiGenerate">生成草稿</button>
+        <button class="btn" type="button" id="rpAiCancel">关闭</button><button class="btn btn-primary" type="submit">保存到过程记录</button></div>
+    </form>
+  </dialog>
+
+  <div class="modal-mask hidden" id="taskModal">
+    <div class="modal">
+      <h3 id="taskModalTitle">新建任务</h3>
+      <label class="field-label">任务标题</label>
+      <input class="input" id="tmTitle">
+      <div class="row2">
+        <div>
+          <label class="field-label">优先级</label>
+          <select class="input" id="tmPriority">
+            <option value="high">高</option>
+            <option value="medium" selected>中</option>
+            <option value="low">低</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">开始日期（可选，用于甘特图）</label>
+          <input type="date" class="input" id="tmStart">
+          <label class="field-label">截止日期</label>
+          <input type="date" class="input" id="tmDue">
+        </div>
+        <div>
+          <label class="field-label">所属项目</label>
+          <select class="input" id="tmProject"></select>
+          <label class="field-label" for="tmMilestone">里程碑</label>
+          <select class="input" id="tmMilestone"></select>
+        </div>
+      </div>
+      <label class="field-label">提醒时间（可选，到点由桌面宠物温柔提醒）</label>
+      <input type="datetime-local" class="input" id="tmRemind">
+      <label class="field-label">备注</label>
+      <textarea class="input" id="tmNote" rows="2"></textarea>
+      <div class="modal-actions">
+        <button class="btn" id="tmCancel">取消</button>
+        <button class="btn btn-primary" id="tmSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 收支记录：桌面端补录 / 修改 -->
+  <div class="modal-mask hidden" id="financeModal">
+    <div class="modal">
+      <h3 id="financeModalTitle">记录收支</h3>
+      <label class="field-label">日期</label>
+      <input type="date" class="input" id="fmDate">
+      <div class="row2">
+        <div>
+          <label class="field-label">收入（元）</label>
+          <input class="input" id="fmIncome" inputmode="decimal" placeholder="留空表示当天无收入">
+        </div>
+        <div>
+          <label class="field-label">超支（元）</label>
+          <input class="input" id="fmOverspend" inputmode="decimal" placeholder="留空表示当天无超支">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label class="field-label">收入事项</label>
+          <input class="input" id="fmIncomeMatter" maxlength="120" placeholder="如 助研补贴">
+        </div>
+        <div>
+          <label class="field-label">超支事项</label>
+          <input class="input" id="fmOverspendMatter" maxlength="120" placeholder="如 秋衣秋裤">
+        </div>
+      </div>
+      <p class="field-hint" id="fmHint">同一天可以记多笔，互不覆盖；编辑只改这一笔。</p>
+      <div class="modal-actions">
+        <button class="btn" id="fmCancel">取消</button>
+        <button class="btn btn-danger" id="fmDelete" hidden>删除当天</button>
+        <button class="btn btn-primary" id="fmSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 任务拆解预览 -->
+  <div class="modal-mask hidden" id="splitPlanModal">
+    <div class="modal split-plan-modal">
+      <div class="split-plan-kicker">PLAN REVIEW / HUMAN CHECKPOINT</div>
+      <h3>拆解为执行步骤</h3>
+      <div class="split-plan-context">
+        <label class="field-label">目标理解</label>
+        <textarea class="input" id="splitGoal" rows="2"></textarea>
+        <label class="field-label">预期交付物</label>
+        <input class="input" id="splitDeliverable">
+      </div>
+      <div class="split-plan-head"><b>执行步骤</b><button class="btn" id="splitAddStep">＋ 添加步骤</button></div>
+      <div class="split-step-list" id="splitStepList"></div>
+      <div class="split-plan-checks" id="splitPlanChecks"></div>
+      <label class="field-label">确认后如何应用</label>
+      <div class="split-apply-options">
+        <label><input type="radio" name="splitApplyMode" value="children" checked> 创建为独立子任务</label>
+        <label><input type="radio" name="splitApplyMode" value="checklist"> 保存为当前任务检查清单</label>
+        <label><input type="radio" name="splitApplyMode" value="plan"> 只保存计划</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="splitCancel">取消</button>
+        <button class="btn btn-primary" id="splitConfirm">确认应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文献弹窗 -->
+  <div class="modal-mask hidden" id="litModal">
+    <div class="modal wide">
+      <h3>添加文献</h3>
+      <div class="row2">
+        <div class="span2">
+          <label class="field-label">标题 *</label>
+          <input class="input" id="lmTitle">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label class="field-label">作者</label>
+          <input class="input" id="lmAuthors" placeholder="Zhang, S.; Li, W.">
+        </div>
+        <div>
+          <label class="field-label">期刊 / 会议</label>
+          <input class="input" id="lmVenue">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label class="field-label">年份</label>
+          <input class="input" id="lmYear" placeholder="2025">
+        </div>
+        <div>
+          <label class="field-label">DOI / 链接</label>
+          <input class="input" id="lmDoi">
+        </div>
+      </div>
+      <label class="field-label">原文摘要（可选，粘贴后可让 AI 生成结构化笔记）</label>
+      <textarea class="input" id="lmAbstract" rows="4"></textarea>
+      <label class="field-label">标签（逗号分隔）</label>
+      <input class="input" id="lmTags" placeholder="SLAM, 深度学习">
+      <div class="modal-actions">
+        <button class="btn" id="lmAI">AI 生成摘要</button>
+        <button class="btn" id="lmCancel">取消</button>
+        <button class="btn btn-primary" id="lmSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文献分类：新建 / 重命名 -->
+  <div class="modal-mask hidden" id="litColModal">
+    <div class="modal">
+      <h3 id="litColTitle">新建分类</h3>
+      <label class="field-label">分类名称 *</label>
+      <input class="input" id="litColName" placeholder="如：深度学习 / 综述 / 复现实验">
+      <label class="field-label">父分类（可选，留空为顶层）</label>
+      <select class="input" id="litColParent"></select>
+      <div class="modal-actions">
+        <button class="btn" id="litColCancel">取消</button>
+        <button class="btn btn-primary" id="litColSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文献分类关联：多选 checkbox -->
+  <div class="modal-mask hidden" id="litAssignModal">
+    <div class="modal">
+      <h3>文献分类</h3>
+      <p class="muted" style="font-size:12px">可多选，一篇文献可属于多个分类</p>
+      <div class="tree assign-tree" id="litAssignTree"></div>
+      <div class="modal-actions">
+        <button class="btn" id="litAssignCancel">取消</button>
+        <button class="btn btn-primary" id="litAssignSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 每日计划：新增计划项 -->
+  <div class="modal-mask hidden" id="planModal">
+    <div class="modal">
+      <h3>新增计划项</h3>
+      <label class="field-label" for="planLinkedTask">关联现有待办</label>
+      <select class="input" id="planLinkedTask"><option value="">独立日程</option></select>
+      <label class="field-label">标题 *</label>
+      <input class="input" id="planItemTitle">
+      <div class="row2">
+        <div>
+          <label class="field-label">开始</label>
+          <input type="time" class="input" id="planItemStart">
+        </div>
+        <div>
+          <label class="field-label">结束</label>
+          <input type="time" class="input" id="planItemEnd">
+        </div>
+        <div>
+          <label class="field-label">类型</label>
+          <select class="input" id="planItemType">
+            <option value="work">工作</option>
+            <option value="study" selected>学习</option>
+            <option value="meeting">会议</option>
+            <option value="life">生活</option>
+            <option value="rest">休息</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">备注</label>
+      <textarea class="input" id="planItemNote" rows="2"></textarea>
+      <div class="modal-actions">
+        <button class="btn" id="planItemCancel">取消</button>
+        <button class="btn btn-primary" id="planItemSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 运动健身：新增计划 -->
+  <div class="modal-mask hidden" id="fitPlanModal">
+    <div class="modal">
+      <h3>新增健身计划</h3>
+      <label class="field-label">计划名称 *</label>
+      <input class="input" id="fitPlanName" placeholder="如：晨跑、力量训练">
+      <div class="row2">
+        <div>
+          <label class="field-label">类型</label>
+          <select class="input" id="fitPlanType">
+            <option value="running">跑步</option>
+            <option value="strength">力量</option>
+            <option value="yoga">瑜伽</option>
+            <option value="ball">球类</option>
+            <option value="other">其他</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">每周目标（次）</label>
+          <input class="input" type="number" id="fitPlanWeekly" min="1" value="3">
+        </div>
+        <div>
+          <label class="field-label">单次时长（分钟）</label>
+          <input class="input" type="number" id="fitPlanDuration" min="1" value="30">
+        </div>
+      </div>
+      <label class="field-label">备注</label>
+      <textarea class="input" id="fitPlanNote" rows="2"></textarea>
+      <div class="modal-actions">
+        <button class="btn" id="fitPlanCancel">取消</button>
+        <button class="btn btn-primary" id="fitPlanSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 运动健身：记录打卡 -->
+  <div class="modal-mask hidden" id="fitLogModal">
+    <div class="modal">
+      <h3>记录打卡</h3>
+      <div class="row2">
+        <div>
+          <label class="field-label">日期</label>
+          <input type="date" class="input" id="fitLogDate">
+        </div>
+        <div>
+          <label class="field-label">关联计划</label>
+          <select class="input" id="fitLogPlan"></select>
+        </div>
+        <div>
+          <label class="field-label">类型</label>
+          <select class="input" id="fitLogType">
+            <option value="running">跑步</option>
+            <option value="strength">力量</option>
+            <option value="yoga">瑜伽</option>
+            <option value="ball">球类</option>
+            <option value="other">其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label class="field-label">时长（分钟）*</label>
+          <input class="input" type="number" id="fitLogDuration" min="1">
+        </div>
+        <div class="span2">
+          <label class="field-label">备注</label>
+          <input class="input" id="fitLogNote" placeholder="可选">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="fitLogCancel">取消</button>
+        <button class="btn btn-primary" id="fitLogSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRoot"></div>
+  <script src="js/browser-api.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/boot-sequence.js"></script>
+  <script src="vendor/echarts.min.js"></script>
+  <script src="js/research-records.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/today.js"></script>
+  <script src="js/agent-tasks.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/literature.js"></script>
+  <script src="js/literature-layout.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/project-templates.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/research-pm.js"></script>
+  <script src="js/research-quick.js"></script>
+  <script src="js/project-workflow.js"></script>
+  <script src="js/inspirations.js"></script>
+  <script src="js/achievements.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/github.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/asset-trends.js"></script>
+  <script src="js/finance-records.js"></script>
+  <script src="js/time.js"></script>
+  <script src="js/daily-plan.js"></script>
+  <script src="js/fitness.js"></script>
+  <script src="js/assistant-actions.js"></script>
+  <script src="js/agent/tool-registry.js"></script>
+  <script src="js/agent/draft-memory.js"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/pet.js"></script>
+  <script src="js/init.js"></script>
+  <!-- 桌面宠物（设置页开启后显示） -->
+  <button class="pet-fab hidden" id="petFab" title="打开科研助手" aria-label="桌面宠物"></button>
+  <div class="pet-chat hidden" id="petChat">
+    <div class="pet-chat-head">
+      <span class="pet-chat-name">科研助手</span>
+      <button class="pet-chat-close" id="petChatClose">✕</button>
+    </div>
+    <div class="pet-chat-body chat-body" id="petChatBody">
+      <div class="pet-chat-welcome">你好，需要帮你查待办或整理科研进度吗？</div>
+    </div>
+    <div class="pet-chat-input">
+      <input class="input" id="petInput" placeholder="输入问题…">
+      <button class="btn btn-primary" id="petSend">发送</button>
+    </div>
+  </div>
+</body>
+</html>

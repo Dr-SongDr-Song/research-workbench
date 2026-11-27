@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'">
+  <title>科研助手 · 悬浮球</title>
+  <!-- 透明首帧必须内联：避免外部 CSS 尚未解析时短暂绘制默认白底。 -->
+  <style>html,body{background:rgba(0,0,0,0)!important;background-image:none!important}</style>
+  <link rel="stylesheet" href="css/pet-floating.css">
+  <link rel="stylesheet" href="css/pet-milkfrog.css">
+  <link rel="stylesheet" href="css/companion-chat.css">
+  <link rel="stylesheet" href="css/milk-frog.css">
+</head>
+<body>
+  <!-- 悬浮球态（系统级悬浮，可拖动） -->
+  <div id="petBall" class="pet-ball" role="button" tabindex="0" aria-label="打开科研助手" title="单击聊天 · Shift+单击爆笑 · 右键问现在做什么">
+    <!-- 动画只作用于紧凑视觉层，不能 transform 整个窗口 surface。 -->
+    <div class="pet-ball-visual">
+      <div class="pet-halo" aria-hidden="true"></div>
+      <!-- 奶蛙桌宠 V3：参数化骨架模型 + 连续动画（非 PNG 切换） -->
+      <canvas id="petMilkModel" class="pet-milk-model" width="360" height="360"
+              style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s ease"></canvas>
+      <!-- 静态图仅作兜底：模型/Canvas 不可用时才显示 -->
+      <img id="petMilk" class="pet-milk" src="assets/pet/milkfrog/sprites/idle/046.png" alt="" draggable="false"
+           style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform:scale(1.16) translateY(-1%);pointer-events:none;opacity:0;transition:opacity .2s ease">
+      <div class="pet-ball-inner">
+        <span id="petFrog" class="frog-frame pet-frog" aria-hidden="true"></span>
+        <img class="pet-ball-avatar" id="petBallAvatar" src="assets/pet/xaihi-half.png" alt="塞西" draggable="false" hidden>
+        <svg id="petSprite" class="pet-sprite" viewBox="0 0 120 120" aria-hidden="true" hidden>
+          <defs>
+            <linearGradient id="shell" x2=".82" y2="1">
+              <stop stop-color="#fcfff3"/><stop offset=".56" stop-color="#c7ede1"/><stop offset="1" stop-color="#77baad"/>
+            </linearGradient>
+            <linearGradient id="visor" x2="1" y2="1">
+              <stop stop-color="#284e51"/><stop offset="1" stop-color="#102f34"/>
+            </linearGradient>
+            <linearGradient id="ear" x2="0" y2="1">
+              <stop stop-color="#b4dfcb"/><stop offset="1" stop-color="#519987"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="104" rx="34" ry="6" fill="#112c2a" opacity=".18"/>
+          <g class="ds-root">
+            <path d="M64 33l3-13" stroke="#1c5953" stroke-width="4" stroke-linecap="round"/>
+            <circle class="ds-core" cx="68" cy="17" r="7" fill="#f3b56d" stroke="#fce6b4" stroke-width="2"/>
+            <path d="M22 52H18a8 8 0 0 0-8 8v13a8 8 0 0 0 8 8h4m76-29h4a8 8 0 0 1 8 8v13a8 8 0 0 1-8 8h-4" fill="url(#ear)" stroke="#417d72" stroke-width="2"/>
+            <rect x="19" y="30" width="82" height="70" rx="28" fill="url(#shell)" stroke="#4a8c7e" stroke-width="2"/>
+            <path class="ds-rim" d="M29 52c4-10 10-15 21-17" fill="none" stroke="#fffef1" stroke-opacity=".95" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="27" y="45" width="66" height="41" rx="19" fill="url(#visor)" stroke="#6caa9c" stroke-width="1.5"/>
+            <path d="M38 53c7-4 20-5 31-4" fill="none" stroke="#a3e1cf" stroke-width="1.6" opacity=".24" stroke-linecap="round"/>
+            <g class="ds-face">
+              <g class="ds-eye ds-eye-l">
+                <rect x="42" y="58" width="8" height="13" rx="4" fill="#d7fbdb"/>
+                <path class="ds-lid" d="M40 66q6-7 12 0" fill="none" stroke="#d7fbdb" stroke-width="2.6" stroke-linecap="round"/>
+              </g>
+              <g class="ds-eye ds-eye-r">
+                <rect x="70" y="58" width="8" height="13" rx="4" fill="#d7fbdb"/>
+                <path class="ds-lid" d="M68 66q6-7 12 0" fill="none" stroke="#d7fbdb" stroke-width="2.6" stroke-linecap="round"/>
+              </g>
+              <path class="ds-mouth" d="M55 74q5 5 10 0" fill="none" stroke="#b3f0ce" stroke-width="1.9" stroke-linecap="round" opacity=".78"/>
+            </g>
+            <path d="M53 92h14" stroke="#487e6e" stroke-opacity=".52" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="pet-ball-dot" aria-hidden="true"></div>
+    </div>
+    <div class="pet-ball-hit" id="petBallHit" title="单击聊天 · Shift+单击爆笑 · 右键问 AI"></div>
+  </div>
+
+  <!-- 聊天态（点击悬浮球展开，右下角锚定） -->
+  <div id="petChat" class="pet-chat companion-chat hidden" aria-label="科研助手桌面对话">
+    <div class="pet-chat-head companion-head" id="petChatHead">
+      <span class="companion-avatar frog-avatar"><span class="frog-frame" id="petChatFrog" aria-hidden="true"></span><img id="petChatAvatar" src="assets/pet/sprite.svg" alt=""></span>
+      <span class="companion-identity">
+        <span class="companion-title">科研助手</span>
+        <span class="companion-status">桌面伙伴</span>
+      </span>
+      <span class="companion-tools">
+        <button class="companion-icon" id="petChatClear" type="button" title="清空历史" aria-label="清空历史">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5h9.6M6.4 5V3.5h3.2V5M4.7 5l.6 7.5h5.4L11.3 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="companion-icon" id="petChatMin" type="button" title="收起为悬浮球" aria-label="收起为悬浮球">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8h9.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </span>
+    </div>
+    <div class="pet-chat-body chat-body" id="petChatBody"></div>
+    <div class="companion-footer">
+      <div class="companion-composer">
+        <textarea class="pet-input" id="petInput" rows="1" placeholder="输入问题…" aria-label="输入消息"></textarea>
+        <button class="companion-send" id="petSend" type="button" title="发送" aria-label="发送">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+        </button>
+      </div>
+      <div class="companion-footer-note"><span>Enter 发送</span><span>Esc 收起</span></div>
+    </div>
+  </div>
+
+  <!-- 陪伴式提醒气泡（到点 / 时段汇总 / 完成反馈 / 无任务鼓励）
+       容器本身不再是 live region：整块内容反复重建会被逐字播报。
+       唯一播报出口是下方的 #petBubbleAnnounce（单句摘要）。 -->
+  <div id="petBubble" class="pet-bubble hidden">
+    <div class="pet-bubble-head">
+      <span class="pet-bubble-icon" id="petBubbleIcon" aria-hidden="true">🌿</span>
+      <strong id="petBubbleTitle"></strong>
+      <button class="pet-bubble-x" id="petBubbleClose" type="button" aria-label="收起这条提醒" title="收起">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="pet-bubble-body" id="petBubbleBody" tabindex="0" role="group" aria-label="提醒内容"></div>
+    <div class="pet-bubble-foot" id="petBubbleFoot" hidden></div>
+    <div class="pet-bubble-actions">
+      <button class="pb-btn pb-btn-primary" id="petBubbleNow" type="button" aria-label="问 AI 现在做什么">
+        <span class="pb-btn-ico" aria-hidden="true">
+          <svg viewBox="0 0 16 16" focusable="false"><path d="M8 1.6 L9.5 6.5 L14.4 8 L9.5 9.5 L8 14.4 L6.5 9.5 L1.6 8 L6.5 6.5 Z" fill="currentColor"/></svg>
+        </span>
+        <span class="pb-btn-label" id="petBubbleNowLabel">做什么</span>
+      </button>
+      <button class="pb-btn pb-btn-ghost" id="petBubbleLater" type="button" aria-label="先记下这条提醒，稍后再看">
+        <span class="pb-btn-ico" aria-hidden="true">
+          <svg viewBox="0 0 16 16" focusable="false"><circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.6 L8 8.3 L10.6 9.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <span class="pb-btn-label">记下</span>
+      </button>
+      <button class="pb-btn pb-btn-ghost" id="petBubbleOpen" type="button" aria-label="打开任务列表">
+        <span class="pb-btn-ico" aria-hidden="true">
+          <svg viewBox="0 0 16 16" focusable="false"><path d="M2.4 4.2 H13.6 M2.4 8 H13.6 M2.4 11.8 H9.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <span class="pb-btn-label">任务</span>
+      </button>
+    </div>
+  </div>
+  <!-- 唯一 live region：始终存在于 DOM（display:none 的容器内不会被读屏捕获） -->
+  <p class="pb-sr-only" id="petBubbleAnnounce" role="status" aria-live="polite" aria-atomic="true"></p>
+
+  <!-- 依赖：App 基础 + Agent 链路（与主界面同源，能力完全一致） -->
+  <script src="js/research-records.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/assistant-actions.js"></script>
+  <script src="js/agent/tool-registry.js"></script>
+  <script src="js/agent/draft-memory.js"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/pet-poses.js"></script>
+  <script src="js/pet-model.js"></script>
+  <script src="js/pet-milkfrog.js"></script>
+  <script src="js/pet-floating.js"></script>
+</body>
+</html>

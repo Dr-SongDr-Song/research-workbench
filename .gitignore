@@ -1,0 +1,39 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+out/
+release/
+build/
+
+# Local user data, profiles & secrets (NEVER commit)
+Profile/
+userData/
+*.sqlite
+*.sqlite-journal
+*.db
+*.key
+*.pem
+*.jks
+*.keystore
+.env
+.env.*
+edit-password.txt
+read-password.txt
+web-read-password.txt
+tunnel.json
+snapshot.json
+settings.json
+
+# Bundled external runtimes & binaries
+main/asset-center/python/
+main/asset-center/ngrok.exe
+*.exe
+*.apk
+
+# Backups, logs & OS files
+*.bak
+*.bak-*
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

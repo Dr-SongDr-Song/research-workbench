@@ -1,0 +1,244 @@
+/* ================================================================
+ * 科研条目（简化版）· pm- 前缀
+ * 在 theme-unified.css 之后加载，只定义本模块类名，不覆盖任何原有选择器。
+ * ================================================================ */
+
+#wb-root [hidden] { display: none !important; }
+
+#wb-root .pm-layout { display: grid; grid-template-columns: minmax(250px, 290px) minmax(0, 1fr); gap: 18px; align-items: start; }
+
+#wb-root .pm-side,
+#wb-root .pm-card {
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #e2e5ec);
+  border-radius: var(--r-md, 14px);
+  box-shadow: var(--shadow-panel, 0 1px 2px rgba(16, 24, 40, .04));
+}
+#wb-root .pm-side { padding: 16px; position: sticky; top: 12px; }
+#wb-root .pm-side-tools { margin-bottom: 12px; }
+#wb-root .pm-side-tools .input { width: 100%; box-sizing: border-box; }
+#wb-root .pm-project-list { display: grid; gap: 10px; max-height: calc(100vh - 210px); overflow-y: auto; padding-right: 6px; scrollbar-gutter: stable; }
+
+#wb-root .pm-project-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--r-sm, 10px);
+}
+#wb-root .pm-project-row[draggable="true"] { cursor: grab; }
+#wb-root .pm-project-row.is-dragging { opacity: .45; }
+#wb-root .pm-project-row.is-drag-before::before,
+#wb-root .pm-project-row.is-drag-after::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand, #0a84ff);
+  pointer-events: none;
+}
+#wb-root .pm-project-row.is-drag-before::before { top: -6px; }
+#wb-root .pm-project-row.is-drag-after::after { bottom: -6px; }
+
+#wb-root .pm-project-button {
+  width: 100%; text-align: left; cursor: pointer; padding: 12px 34px 12px 14px;
+  border: 1px solid var(--line, #e2e5ec); border-radius: var(--r-sm, 10px);
+  background: var(--surface, #fff); color: var(--ink, #1d1d1f);
+  display: grid; gap: 5px; transition: border-color .15s, background .15s;
+}
+#wb-root .pm-project-sort {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity .15s;
+}
+#wb-root .pm-project-row:hover .pm-project-sort,
+#wb-root .pm-project-row:focus-within .pm-project-sort {
+  opacity: 1;
+}
+#wb-root .pm-sort-btn {
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--line, #e2e5ec);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .92);
+  color: var(--muted, #6e6e73);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+#wb-root .pm-sort-btn:hover:not(:disabled) {
+  border-color: var(--brand, #0a84ff);
+  color: var(--brand, #0a84ff);
+  background: var(--brand-softer, #f5f9ff);
+}
+#wb-root .pm-sort-btn:disabled {
+  opacity: .3;
+  cursor: default;
+}
+#wb-root .pm-sort-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--faint, #9aa0a9);
+}
+#wb-root .pm-project-button:hover { border-color: var(--brand-border, #bfdcff); background: var(--brand-softer, #f5f9ff); }
+#wb-root .pm-project-button[aria-current="true"] {
+  border-color: var(--brand, #0a84ff); background: var(--brand-soft, #eaf3ff);
+  box-shadow: inset 3px 0 0 var(--brand, #0a84ff);
+}
+#wb-root .pm-project-button strong { font-size: var(--fs-md, 14px); font-weight: 650; line-height: 1.35; }
+#wb-root .pm-project-button small { color: var(--muted, #6e6e73); font-size: 11px; line-height: 1.45; word-break: break-word; }
+#wb-root .pm-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+#wb-root .pm-chip {
+  display: inline-flex; align-items: center; padding: 2px 8px;
+  border-radius: var(--r-pill, 999px); font-size: 11px; font-weight: 600;
+  background: var(--line-soft, #eef0f4); color: var(--muted, #6e6e73); white-space: nowrap;
+}
+#wb-root .pm-chip.blue { background: var(--brand-soft, #eaf3ff); color: var(--brand-hover, #0060df); }
+#wb-root .pm-chip.red { background: var(--danger-soft, #fdecee); color: var(--danger, #d93f45); }
+
+#wb-root .pm-main { min-width: 0; display: grid; gap: 14px; }
+#wb-root .pm-card { padding: 16px 18px; min-width: 0; }
+#wb-root .pm-section-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 12px; flex-wrap: wrap;
+}
+#wb-root .pm-section-head h3 { margin: 0; font-size: var(--fs-lg, 16px); font-weight: 650; }
+
+/* 条目头部与文件夹 */
+#wb-root .pm-item-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#wb-root .pm-item-title h2 { margin: 0; font-size: var(--fs-xl, 20px); font-weight: 680; }
+#wb-root .pm-folder-line {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 12px; padding: 9px 11px; border-radius: var(--r-sm, 10px);
+  background: var(--brand-softer, #f5f9ff); border: 1px solid var(--line, #e2e5ec);
+}
+#wb-root .pm-folder-path {
+  flex: 1 1 220px; min-width: 0; font-size: var(--fs-sm, 12px);
+  color: var(--muted, #6e6e73); word-break: break-all;
+}
+#wb-root .pm-alert {
+  margin-top: 12px; padding: 9px 11px; border-radius: var(--r-sm, 10px);
+  background: var(--warn-soft, #fff5e2); border: 1px solid var(--warn-border, #f3dda6);
+  color: var(--warn, #b8770a); font-size: var(--fs-sm, 12px); line-height: 1.6;
+}
+
+/* 两栏：文件 / 进度 */
+#wb-root .pm-split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+#wb-root .pm-tree { max-height: min(60vh, 620px); overflow-y: auto; border: 1px solid var(--line-soft, #eef0f4); border-radius: var(--r-sm, 10px); }
+#wb-root .pm-dir, #wb-root .pm-file {
+  display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box;
+  padding: 6px 10px 6px 0; border: 0; background: transparent; text-align: left;
+  color: var(--ink, #1d1d1f); font-size: var(--fs-base, 13px); cursor: pointer;
+  border-bottom: 1px solid var(--line-soft, #eef0f4);
+}
+#wb-root .pm-dir:hover, #wb-root .pm-file:hover { background: var(--brand-softer, #f5f9ff); }
+#wb-root .pm-dir { font-weight: 600; }
+#wb-root .pm-dir small { flex: 0 0 auto; white-space: nowrap; margin-left: auto; color: var(--faint, #9aa0a9); font-weight: 400; }
+#wb-root .pm-caret { width: 12px; color: var(--muted, #6e6e73); }
+#wb-root .pm-ico { font-size: 13px; }
+#wb-root .pm-file-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#wb-root .pm-file { color: var(--brand-hover, #0060df); }
+
+#wb-root .pm-list-tools, #wb-root .pm-find-form, #wb-root .pm-note-actions, #wb-root .pm-note-menu {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+}
+#wb-root .pm-find-form .input { flex: 1 1 150px; min-width: 0; }
+#wb-root .pm-progress textarea { width: 100%; resize: vertical; min-height: 72px; font-size: var(--fs-md, 14px); }
+#wb-root .pm-file-row { display: flex; align-items: center; gap: 6px; padding-right: 6px; min-width: 0; }
+#wb-root .pm-file-row .pm-file { flex: 1; min-width: 0; display: grid; gap: 1px; padding-left: 8px; }
+#wb-root .pm-file-row small { color: var(--muted, #6e6e73); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#wb-root .pm-tree-children { margin-left: 12px; border-left: 1px solid var(--line-soft, #eef0f4); }
+#wb-root .pm-more summary, #wb-root .pm-files-section summary, #wb-root .pm-history summary,
+#wb-root .research-range-group summary { cursor: pointer; color: var(--ink, #1d1d1f); }
+#wb-root .pm-files-section, #wb-root .pm-history { margin: 8px 0; }
+#wb-root .pm-file-label { margin: 4px 0 8px 8px; font-size: var(--fs-sm, 12px); }
+#wb-root .pm-more[open] { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+#wb-root .pm-more .btn { margin-top: 5px; }
+#wb-root .pm-pane-tabs { display: none; }
+#wb-root .pm-list-tools .btn[aria-pressed="true"], #wb-root .pm-pane-tabs .btn[aria-pressed="true"] {
+  background: var(--brand-soft, #eaf3ff); border-color: var(--brand, #0a84ff);
+}
+#wb-root #pmNoteStatus { font-size: var(--fs-sm, 12px); color: var(--muted, #6e6e73); }
+#wb-root #page-pm :focus-visible, #wb-root #researchQuick :focus-visible {
+  outline: 2px solid var(--brand, #0a84ff); outline-offset: 2px;
+}
+#wb-root #researchQuick .pm-dialog-body { max-height: 66vh; }
+#wb-root #researchQuickResults { display: grid; gap: 6px; }
+#wb-root #assistantResearchScope:empty { display: none; }
+#wb-root .research-range-group-head { list-style-position: inside; }
+#wb-root .pm-notes { max-height: min(60vh, 620px); overflow-y: auto; }
+#wb-root .pm-note {
+  display: grid; gap: 4px;
+  padding: 10px 0; border-bottom: 1px solid var(--line-soft, #eef0f4);
+}
+#wb-root .pm-note:last-child { border-bottom: 0; }
+#wb-root .pm-note-time { grid-column: 1 / -1; color: var(--faint, #9aa0a9); font-size: 11px; }
+#wb-root .pm-note-text { font-size: var(--fs-base, 13px); line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+#wb-root .pm-mini {
+  border: 1px solid var(--line, #e2e5ec); background: var(--surface, #fff);
+  color: var(--muted, #6e6e73); border-radius: var(--r-xs, 6px);
+  min-width: 24px; min-height: 26px; font-size: 12px; line-height: 1.4; cursor: pointer; padding: 2px 6px;
+}
+#wb-root .pm-mini.danger:hover { color: var(--danger, #d93f45); border-color: var(--danger-border, #f5c3c6); }
+
+/* 空状态与提示 */
+#wb-root .pm-empty {
+  padding: 22px 16px; text-align: center; color: var(--muted, #6e6e73);
+  font-size: var(--fs-base, 13px); line-height: 1.7;
+  border: 1px dashed var(--line, #e2e5ec); border-radius: var(--r-sm, 10px);
+  background: var(--brand-softer, #f5f9ff);
+}
+#wb-root .pm-empty b { display: block; color: var(--ink, #1d1d1f); font-size: var(--fs-md, 14px); margin-bottom: 4px; }
+#wb-root .pm-empty-actions { margin-top: 12px; }
+#wb-root .pm-hint { color: var(--faint, #9aa0a9); font-size: 11px; line-height: 1.6; }
+
+/* 弹窗 */
+#wb-root .pm-dialog {
+  width: min(520px, calc(100vw - 32px)); max-height: 84vh; padding: 0;
+  border: 1px solid var(--line, #e2e5ec); border-radius: var(--r-lg, 18px);
+  background: var(--surface, #fff); color: var(--ink, #1d1d1f);
+  box-shadow: 0 18px 50px rgba(16, 24, 40, .18);
+}
+#wb-root .pm-dialog::backdrop { background: rgba(16, 24, 40, .38); }
+#wb-root .pm-dialog form { display: flex; flex-direction: column; max-height: 84vh; }
+#wb-root .pm-dialog-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 16px 18px; border-bottom: 1px solid var(--line, #e2e5ec);
+}
+#wb-root .pm-dialog-head h3 { margin: 0; font-size: var(--fs-lg, 16px); font-weight: 650; }
+#wb-root .pm-x { border: 0; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted, #6e6e73); }
+#wb-root .pm-dialog-body { padding: 16px 18px; overflow-y: auto; display: grid; gap: 12px; }
+#wb-root .pm-dialog-actions {
+  display: flex; justify-content: flex-end; gap: 8px; padding: 14px 18px;
+  border-top: 1px solid var(--line, #e2e5ec);
+}
+#wb-root .pm-field { display: grid; gap: 5px; min-width: 0; }
+#wb-root .pm-field > span { font-size: 12px; color: var(--muted, #6e6e73); font-weight: 600; }
+#wb-root .pm-field .input { width: 100%; box-sizing: border-box; }
+#wb-root .pm-folder-pick { display: flex; gap: 8px; }
+#wb-root .pm-folder-pick .input { flex: 1 1 auto; min-width: 0; }
+#wb-root .pm-error {
+  margin: 0; padding: 9px 11px; border-radius: var(--r-sm, 10px);
+  background: var(--danger-soft, #fdecee); color: var(--danger, #d93f45);
+  border: 1px solid var(--danger-border, #f5c3c6); font-size: 12px;
+}
+
+@media (max-width: 1220px) {
+  #wb-root .pm-split { grid-template-columns: 1fr; }
+  #wb-root .pm-pane-tabs { display: flex; gap: 8px; margin: 12px 0; }
+  #wb-root #pmDetail[data-pane="files"] .pm-progress,
+  #wb-root #pmDetail[data-pane="notes"] .pm-files { display: none; }
+}
+@media (max-width: 880px) {
+  #wb-root .pm-layout { grid-template-columns: 1fr; }
+  #wb-root .pm-side { position: static; }
+  #wb-root .pm-project-list { max-height: 180px; }
+}

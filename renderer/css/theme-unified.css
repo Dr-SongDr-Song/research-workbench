@@ -1,0 +1,1036 @@
+/* ============================================================================
+   theme-unified.css — 科研工作台 / 统一视觉层
+   ----------------------------------------------------------------------------
+   加载顺序：必须是最后一个 <link>（在 theme.css / theme-minimal.css /
+   theme-design.css / 各页面样式之后）。
+   卸载方式：删掉 index.html 里本文件的 <link>，即可完全回到改造前的样子。
+
+   设计原则：
+   1) 只收敛「颜色 / 圆角 / 阴影 / 字号 / 字重 / 间距 / 边框 / 状态样式」，
+      不改动 display / position / overflow / grid-template 等会影响功能的布局属性。
+   2) 旧三层 CSS 里有大量 !important 且选择器较深。统一层用 body#wb-root 作为
+      特异性锚点（id 位），保证后加载的同级声明稳定生效，避免逐条硬拼选择器。
+   3) 日历内部（.tc-* / .tcv-*）完全交给 calendar-views.css（本层之后加载），
+      这里只处理容器外观，不干涉视图布局。
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ 设计令牌 */
+:root {
+  /* 品牌（统一为系统蓝；旧变量名 --yellow / --yellow-2 作兼容别名保留） */
+  --brand: #0a84ff;
+  --brand-hover: #0060df;
+  --brand-active: #004bb0;
+  --brand-soft: #eaf3ff;
+  --brand-softer: #f5f9ff;
+  --brand-border: #bfdcff;
+
+  /* 语义色 */
+  --ok: #1f9d55;
+  --ok-soft: #e8f7ee;
+  --ok-border: #bfe7cd;
+  --warn: #b8770a;
+  --warn-soft: #fff5e2;
+  --warn-border: #f3dda6;
+  --danger: #d93f45;
+  --danger-soft: #fdecee;
+  --danger-border: #f5c3c6;
+  --info: #0a84ff;
+  --info-soft: #eaf3ff;
+
+  /* 文本与表面 */
+  --ink: #1d1d1f;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --faint: #9aa0a9;
+  --surface: #ffffff;
+  --surface-2: #f7f8fb;
+  --surface-3: #f2f3f7;
+  --line: #e2e5ec;
+  --line-soft: #eef0f4;
+  --line-strong: #d3d8e2;
+
+  /* 兼容旧变量：所有历史 CSS 里的 var(--yellow) 等自动指向新体系 */
+  --yellow: var(--brand);
+  --yellow-2: var(--brand-hover);
+  --green: var(--ok);
+  --red: var(--danger);
+  --orange: var(--warn);
+  --bg: var(--surface-3);
+  --bg-deep: #eef0f5;
+  --panel: var(--surface);
+  --panel-2: var(--surface);
+  --panel-dark: #1d1d1f;
+
+  /* 字阶（统一，不再出现 7~10px 的装饰性小字） */
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 28px;
+
+  /* 间距刻度 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* 圆角 */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+
+  /* 阴影三级 */
+  --sh-1: 0 1px 2px rgba(20, 28, 48, .04), 0 1px 3px rgba(20, 28, 48, .05);
+  --sh-2: 0 2px 6px rgba(20, 28, 48, .06), 0 10px 26px rgba(20, 28, 48, .07);
+  --sh-3: 0 18px 50px rgba(20, 28, 48, .16), 0 3px 10px rgba(20, 28, 48, .06);
+  --shadow-panel: var(--sh-2);
+  --shadow-dark: var(--sh-3);
+
+  /* 动效 */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur: 160ms;
+
+  /* 字体栈：全站正文统一；仅代码/路径保留等宽 */
+  --ui-font: system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "HarmonyOS Sans SC", sans-serif;
+  --display-cjk: var(--ui-font);
+  --display-wide: var(--ui-font);
+  --sans: var(--ui-font);
+  --latin: var(--ui-font);
+  --numeric: var(--ui-font);
+  --mono: "Cascadia Mono", "SF Mono", Consolas, monospace;
+
+  /* 控件高度 */
+  --ctl-h: 34px;
+}
+
+/* ------------------------------------------------------------------ 全局基础 */
+html, body { background: var(--surface-3) !important; }
+body#wb-root {
+  color: var(--ink) !important;
+  font-family: system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "HarmonyOS Sans SC", sans-serif !important;
+  font-size: var(--fs-md) !important;
+  letter-spacing: 0 !important;
+  -webkit-font-smoothing: antialiased;
+}
+#wb-root * { -webkit-tap-highlight-color: transparent; }
+#wb-root .app { background: var(--surface-3) !important; }
+
+#wb-root ::-webkit-scrollbar { width: 10px; height: 10px; }
+#wb-root ::-webkit-scrollbar-track { background: transparent !important; }
+#wb-root ::-webkit-scrollbar-thumb {
+  background: #cbd1dc !important;
+  border: 3px solid var(--surface-3) !important;
+  border-radius: var(--r-pill) !important;
+}
+#wb-root ::-webkit-scrollbar-thumb:hover { background: #aeb6c4 !important; }
+#wb-root ::selection { background: var(--brand-soft) !important; color: var(--ink) !important; }
+
+/* 全局键盘焦点可见（不影响鼠标点击） */
+#wb-root :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand) !important;
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+/* ------------------------------------------------------- 字体与字号一致性 */
+/* 旧 theme.css 里大量 `font: 700 9px/1 var(--mono)` 简写，会让中文标签落到
+   等宽字体、且字号小到 7~10px。这里统一拉回正文字体栈并抬到可读字号。
+   代码块 / 路径类（.markdown code、.code-line、.file-preview、.tree）仍保留等宽。 */
+#wb-root :where(
+  .field-label, .form-label, .chart-title, .stat-card .lbl, .tag, .empty-tip,
+  .kanban-head, .nav-item small, .page-sub, .hint, .muted, .rp-muted, .loading,
+  .task-state, .msg .source-tag, .toast, .split-plan-kicker, .agent-task-head,
+  .assistant-square-copy small, .system-id, .system-state,
+  .task-center-head > div > span, .inspiration-head-stat small,
+  .inspiration-card-top, .idea-tags span, .pomo-ring-center span,
+  .drawer-sub, .test-result, .k-meta .due, .kan-col-hint, .task-detail-meta,
+  .report-item .r-meta, .repo-item .r-meta, .release-item .rv-date, .gh-rate,
+  .gh-summary-head, .gh-summary-head small, .task-center-item em,
+  .task-validation b, .task-detail-meta, .literature-source-badge,
+  .literature-validation b, .pdf-attachment b, .pdf-attachment small,
+  .summary-box h4, .project-card .p-path, .task-center-detail section > label,
+  .tc-legend, .tc-more, .tc-legend-hint, .tc-title small, .tc-weekdays span
+) {
+  font-family: var(--sans) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+#wb-root :where(
+  .nav-item small, .field-label, .form-label, .stat-card .lbl, .empty-tip,
+  .hint, .muted, .rp-muted, .loading, .task-state, .msg .source-tag,
+  .split-plan-kicker, .agent-task-head, .assistant-square-copy small,
+  .system-id, .system-state, .task-center-head > div > span,
+  .inspiration-head-stat small, .inspiration-card-top, .idea-tags span,
+  .pomo-ring-center span, .pomo-meta, .drawer-sub, .test-result,
+  .k-meta .due, .kan-col-hint, .task-detail-meta, .report-item .r-meta,
+  .repo-item .r-meta, .release-item .rv-date, .gh-rate, .gh-source,
+  .lit-col-title, .plan-week-nav, .ach-stat span, .task-center-item em,
+  .task-validation b, .literature-validation b, .pdf-attachment small,
+  .project-card .p-path, .kanban-head, .t-meta, .t-note, .tc-legend,
+  .tc-more, .tc-legend-hint, .tc-title small, .tc-weekdays span
+) { font-size: var(--fs-sm) !important; }
+
+/* ------------------------------------------------------------------ 图标体系 */
+/* 统一线性图标：尺寸由使用处字号决定，导航 18px / 按钮 16px / 状态 14px */
+.ico {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  vertical-align: -.125em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.ico-sm { font-size: 14px; }
+.ico-md { font-size: 16px; }
+.ico-lg { font-size: 18px; }
+.nav-ico-svg { font-size: 18px; }
+#wb-root button > .ico,
+#wb-root .btn > .ico,
+#wb-root .seg-btn > .ico { margin-right: 6px; font-size: 16px; }
+#wb-root button > .ico:first-child:last-child,
+#wb-root .btn-ghost > .ico { margin-right: 0; }
+
+/* 品牌图标：新的 SVG 应用图标同时用于侧栏、启动页与 favicon */
+/* theme-design.css 把 .brand-mark 设成 display:none，改用 .brand::before 注入「研」字方块。
+   这里改为显示真正的新应用图标，并关掉那个文字伪元素；.brand::after 的品牌名保留。 */
+#wb-root .brand-mark {
+  display: block !important;
+  width: 40px !important;
+  height: 40px !important;
+  flex: 0 0 40px !important;
+  border-radius: var(--r-sm) !important;
+  filter: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+#wb-root .brand::before { content: none !important; display: none !important; }
+#wb-root .brand::after { color: var(--ink) !important; font-size: var(--fs-lg) !important; font-weight: 650 !important; }
+#wb-root .sidebar.collapsed .brand-mark { width: 36px !important; height: 36px !important; flex-basis: 36px !important; }
+.boot-brand-icon {
+  filter: none !important;
+  width: min(100%, 168px) !important;
+  max-height: 168px !important;
+  margin: 0 auto;
+  opacity: 1 !important;
+}
+
+/* -------------------------------------------------------------- 侧边栏 / 导航 */
+#wb-root .sidebar {
+  background: rgba(255, 255, 255, .82) !important;
+  border-right: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+#wb-root .brand {
+  border-bottom: 1px solid var(--line) !important;
+  background: rgba(255, 255, 255, .82) !important;
+  box-shadow: none !important;
+}
+#wb-root .nav-item {
+  border: 1px solid transparent !important;
+  border-radius: var(--r-sm) !important;
+  color: var(--muted) !important;
+  font-size: var(--fs-md) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+#wb-root .nav-item:hover {
+  background: var(--surface-2) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+  transform: none !important;
+}
+#wb-root .nav-item.active,
+#wb-root .nav-item.hologram {
+  background: var(--brand-soft) !important;
+  color: var(--brand-hover) !important;
+  border-color: var(--brand-border) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+#wb-root .nav-item.active::before,
+#wb-root .nav-item.hologram::before { background: var(--brand) !important; box-shadow: none !important; width: 3px !important; border-radius: var(--r-pill) !important; }
+#wb-root .nav-item.active::after,
+#wb-root .nav-item.hologram::after { opacity: 0 !important; animation: none !important; }
+#wb-root .nav-item small {
+  font-size: var(--fs-xs) !important;
+  font-weight: 500 !important;
+  letter-spacing: .04em !important;
+  text-transform: none !important;
+  opacity: .62 !important;
+  color: var(--faint) !important;
+}
+/* 清除原工业风的游戏贴图背景（nth-child 规则比 .nav-ico 更深，故一并列明） */
+#wb-root .nav-ico,
+#wb-root .nav-item:nth-child(n) .nav-ico {
+  background-image: none !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  color: currentColor !important;
+  opacity: 1 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+}
+#wb-root .nav-item.active .nav-ico,
+#wb-root .nav-item.hologram .nav-ico { opacity: 1 !important; filter: none !important; }
+#wb-root .sidebar-toggle {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-xs) !important;
+  background: var(--surface) !important;
+  color: var(--muted) !important;
+  box-shadow: none !important;
+}
+/* 折叠按钮靠 transform: translateY(-50%) 垂直居中（theme-design.css:517/529），
+   hover 时必须保留该位移，否则按钮会下移半个身位出现跳动。 */
+#wb-root .sidebar-toggle:hover { background: var(--surface-2) !important; color: var(--ink) !important; transform: translateY(-50%) !important; }
+#wb-root .brand-code { display: none !important; }
+
+#wb-root .agent-task-card,
+#wb-root .assistant-square {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-md) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--sh-1) !important;
+  color: var(--ink) !important;
+}
+#wb-root .agent-task-head,
+#wb-root .agent-task-head b,
+#wb-root .assistant-square-copy small {
+  color: var(--muted) !important;
+  font-size: var(--fs-xs) !important;
+  letter-spacing: .04em !important;
+  text-transform: none !important;
+}
+#wb-root .agent-task-progress { background: var(--line-soft) !important; border-radius: var(--r-pill) !important; }
+#wb-root .agent-task-progress i { background: var(--brand) !important; border-radius: var(--r-pill) !important; }
+
+/* 智能助理入口：旧层把标题锁成白字、又隐藏了头像，配合白底卡片就成了「空白框」。
+   这里恢复头像并把文字改回深色，做成一个正常的图标 + 文字入口。 */
+#wb-root .assistant-square {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px 12px !important;
+  min-height: 56px !important;
+  text-align: left !important;
+}
+#wb-root .assistant-square-avatar {
+  display: block !important;
+  position: static !important;
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px !important;
+  padding: 6px !important;
+  box-sizing: content-box !important;
+  transform: none !important;
+  filter: none !important;
+  color: var(--brand) !important;
+  background: var(--brand-soft) !important;
+  border: 1px solid var(--brand-border) !important;
+  border-radius: var(--r-sm) !important;
+}
+#wb-root .assistant-square-copy {
+  position: static !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+#wb-root .assistant-square-copy strong {
+  color: var(--ink) !important;
+  font-size: var(--fs-md) !important;
+  font-weight: 600 !important;
+}
+
+/* 顶部装饰条收敛为一条干净的分隔线 */
+#wb-root .system-bar {
+  background: var(--surface) !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  color: var(--faint) !important;
+  font-size: var(--fs-xs) !important;
+  letter-spacing: .04em !important;
+}
+#wb-root .official-module-banner { display: none !important; }
+#wb-root .system-id,
+#wb-root .system-state { color: var(--faint) !important; font-size: var(--fs-xs) !important; }
+#wb-root .system-track i { background: var(--line-strong) !important; }
+
+/* ---------------------------------------------------------------- 页面骨架 */
+#wb-root .main.workspace-light { background: var(--surface-3) !important; }
+#wb-root .page-head {
+  border-bottom: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#wb-root .page-head::before,
+#wb-root .page-head::after { opacity: 0 !important; background: none !important; box-shadow: none !important; }
+#wb-root .page-head h1 {
+  color: var(--ink) !important;
+  font-size: var(--fs-2xl) !important;
+  font-weight: 700 !important;
+  letter-spacing: -.01em !important;
+  line-height: 1.25 !important;
+  text-transform: none !important;
+}
+#wb-root .page-sub {
+  color: var(--muted) !important;
+  font-size: var(--fs-base) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  margin-top: var(--sp-1) !important;
+}
+#wb-root .chart-title {
+  color: var(--ink) !important;
+  font-size: var(--fs-md) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  border-bottom: 1px solid var(--line-soft) !important;
+}
+#wb-root .chart-title::before { background: var(--brand) !important; height: 2px !important; border-radius: var(--r-pill) !important; }
+#wb-root .chart-title::after { content: none !important; }
+#wb-root .field-label,
+#wb-root .form-label {
+  color: var(--muted) !important;
+  font-size: var(--fs-sm) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  border-left: 0 !important;
+  padding-left: 0 !important;
+  margin-bottom: var(--sp-1) !important;
+}
+#wb-root .field-label em { color: var(--danger) !important; font-style: normal !important; }
+#wb-root .hint,
+#wb-root .muted,
+#wb-root .rp-muted,
+#wb-root .empty-tip,
+#wb-root .loading {
+  color: var(--muted) !important;
+  font-size: var(--fs-sm) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+#wb-root .hint b { color: var(--ink) !important; font-weight: 600 !important; }
+
+/* ------------------------------------------------------------ 按钮与分段控件 */
+#wb-root .btn,
+#wb-root .btn-sm,
+#wb-root .btn-xs {
+  min-height: var(--ctl-h) !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--r-sm) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-size: var(--fs-base) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: var(--sh-1) !important;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease) !important;
+}
+#wb-root .btn-sm { min-height: 30px !important; padding: 0 11px !important; font-size: var(--fs-sm) !important; }
+#wb-root .btn-xs { min-height: 26px !important; padding: 0 9px !important; font-size: var(--fs-sm) !important; }
+#wb-root .btn:hover,
+#wb-root .btn-sm:hover,
+#wb-root .btn-xs:hover,
+#wb-root .workspace-light .btn:not(.btn-primary):not(.btn-danger):hover {
+  background: var(--brand-softer) !important;
+  border-color: var(--brand-border) !important;
+  color: var(--brand-hover) !important;
+  transform: none !important;
+  box-shadow: var(--sh-1) !important;
+}
+#wb-root .btn:active,
+#wb-root .btn-sm:active,
+#wb-root .btn-xs:active { background: var(--brand-soft) !important; transform: translateY(1px) !important; }
+#wb-root .btn:disabled,
+#wb-root .btn[disabled] {
+  opacity: .45 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+  background: var(--surface-2) !important;
+  color: var(--faint) !important;
+}
+#wb-root .btn.btn-primary,
+#wb-root .workspace-light .btn.btn-primary {
+  background: var(--brand) !important;
+  border-color: var(--brand) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 8px rgba(10, 132, 255, .18) !important;
+}
+#wb-root .btn.btn-primary:hover,
+#wb-root .workspace-light .btn.btn-primary:hover {
+  background: var(--brand-hover) !important;
+  border-color: var(--brand-hover) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(10, 132, 255, .26) !important;
+}
+#wb-root .btn.btn-primary:active { background: var(--brand-active) !important; }
+#wb-root .btn.btn-danger,
+#wb-root .btn-danger {
+  background: var(--surface) !important;
+  border-color: var(--danger-border) !important;
+  color: var(--danger) !important;
+}
+#wb-root .btn.btn-danger:hover,
+#wb-root .btn-danger:hover { background: var(--danger-soft) !important; border-color: var(--danger) !important; color: var(--danger) !important; }
+#wb-root .btn-ghost {
+  min-height: 30px !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--r-xs) !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+  box-shadow: none !important;
+}
+#wb-root .btn-ghost:hover { background: var(--surface-2) !important; color: var(--ink) !important; }
+#wb-root .btn-ghost span {
+  width: auto !important;
+  height: auto !important;
+  margin-right: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: currentColor !important;
+  font-size: inherit !important;
+}
+#wb-root .btn.block { width: 100% !important; }
+
+#wb-root .seg {
+  padding: 3px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-sm) !important;
+  background: var(--surface-2) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  gap: 2px !important;
+}
+#wb-root .seg-btn {
+  min-height: 28px !important;
+  min-width: 0 !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: var(--r-xs) !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font-size: var(--fs-base) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease) !important;
+}
+#wb-root .seg-btn:hover { background: var(--surface) !important; color: var(--ink) !important; }
+#wb-root .seg-btn.active {
+  background: var(--surface) !important;
+  color: var(--brand-hover) !important;
+  font-weight: 600 !important;
+  box-shadow: var(--sh-1) !important;
+}
+#wb-root .seg-btn.active::after { content: none !important; }
+#wb-root .icon-btn,
+#wb-root .chip,
+#wb-root .ach-chip {
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-xs) !important;
+  background: var(--surface) !important;
+  color: var(--muted) !important;
+  font-size: var(--fs-sm) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+}
+#wb-root .icon-btn:hover,
+#wb-root .chip:hover { background: var(--brand-softer) !important; border-color: var(--brand-border) !important; color: var(--brand-hover) !important; }
+#wb-root .chip,
+#wb-root .ach-chip { border-radius: var(--r-pill) !important; }
+#wb-root .ach-chip.active { background: var(--brand-soft) !important; border-color: var(--brand-border) !important; color: var(--brand-hover) !important; }
+#wb-root .research-link {
+  padding: 4px 8px !important;
+  border-radius: var(--r-xs) !important;
+  color: var(--brand-hover) !important;
+  font-size: var(--fs-sm) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+#wb-root .research-link:hover { background: var(--brand-soft) !important; }
+
+/* ------------------------------------------------------------------ 输入控件 */
+#wb-root .input,
+#wb-root .chat-input,
+#wb-root textarea.summary-edit,
+#wb-root select.input {
+  min-height: var(--ctl-h) !important;
+  padding: 7px 11px !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--r-sm) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-size: var(--fs-base) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  box-shadow: none !important;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease) !important;
+}
+#wb-root .input::placeholder,
+#wb-root .chat-input::placeholder { color: var(--faint) !important; }
+#wb-root .input:focus,
+#wb-root .chat-input:focus,
+#wb-root textarea.summary-edit:focus {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px var(--brand-soft) !important;
+  outline: none !important;
+}
+#wb-root .input[readonly] { background: var(--surface-2) !important; color: var(--muted) !important; }
+#wb-root .input:disabled { opacity: .55 !important; cursor: not-allowed !important; }
+#wb-root textarea.input { line-height: 1.6 !important; }
+#wb-root .check { color: var(--muted) !important; font-size: var(--fs-base) !important; }
+#wb-root .check input { width: 15px !important; height: 15px !important; accent-color: var(--brand) !important; }
+#wb-root .ach-nav-toggle {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-sm) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-size: var(--fs-base) !important;
+}
+#wb-root .code-line,
+#wb-root .file-preview {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-sm) !important;
+  background: var(--surface-2) !important;
+  color: var(--muted) !important;
+  font-size: var(--fs-sm) !important;
+}
+
+/* ------------------------------------------------------------ 标签与状态徽标 */
+#wb-root .tag,
+#wb-root .ach-type,
+#wb-root .ach-role,
+#wb-root .ach-file-chip,
+#wb-root .literature-source-badge,
+#wb-root .idea-mood,
+#wb-root .idea-tags span {
+  min-height: 22px !important;
+  padding: 3px 9px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-pill) !important;
+  background: var(--surface-2) !important;
+  color: var(--muted) !important;
+  font-size: var(--fs-xs) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+}
+#wb-root .tag.high,
+#wb-root .tag.overdue { background: var(--danger-soft) !important; border-color: var(--danger-border) !important; color: var(--danger) !important; }
+#wb-root .tag.medium { background: var(--warn-soft) !important; border-color: var(--warn-border) !important; color: var(--warn) !important; }
+#wb-root .tag.low { background: var(--surface-2) !important; border-color: var(--line) !important; color: var(--muted) !important; }
+#wb-root .tag.status,
+#wb-root .task-state.running { background: var(--brand-soft) !important; border-color: var(--brand-border) !important; color: var(--brand-hover) !important; }
+#wb-root .tag.project { border-style: solid !important; background: var(--info-soft) !important; border-color: var(--brand-border) !important; color: var(--brand-hover) !important; }
+#wb-root .task-item.done .tag.status { background: var(--ok-soft) !important; border-color: var(--ok-border) !important; color: var(--ok) !important; }
+
+/* -------------------------------------------------------------- 卡片与面板 */
+#wb-root :where(
+  .chart-card, .settings-card, .research-panel, .rp-section, .rp-overview,
+  .gh-panel, .inspiration-card, .ach-item, .kanban-col, .stat-card,
+  .task-item, .modal, .task-calendar, .report-preview, .report-history,
+  .ach-stat, .inspiration-compose, .inspiration-feed, .plan-day-view,
+  .plan-week-view, .time-log-card, .pomo-card, .split, .project-detail,
+  .report-main, .settings-grid, .gh-grid
+) {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-md) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--sh-1) !important;
+}
+#wb-root .chart-card:hover,
+#wb-root .inspiration-card:hover,
+#wb-root .ach-item:hover,
+#wb-root .project-card:hover { box-shadow: var(--sh-2) !important; border-color: var(--line-strong) !important; }
+#wb-root .stat-card .lbl {
+  color: var(--muted) !important;
+  font-size: var(--fs-sm) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+#wb-root .stat-card .num { font-size: var(--fs-2xl) !important; font-weight: 700 !important; letter-spacing: -.02em !important; }
+#wb-root .stat-card .num.hl-green { color: var(--ok) !important; }
+#wb-root .stat-card .num.hl-red { color: var(--danger) !important; }
+#wb-root .stat-card .num.hl-blue { color: var(--brand) !important; }
+#wb-root .stat-card::after { opacity: 0 !important; }
+#wb-root .ach-stat b { color: var(--ink) !important; font-size: var(--fs-2xl) !important; }
+
+/* 任务列表 */
+#wb-root .task-item {
+  border-left: 3px solid var(--line-strong) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--sh-1) !important;
+}
+#wb-root .task-item:hover { border-left-color: var(--brand) !important; background: var(--brand-softer) !important; transform: none !important; box-shadow: var(--sh-2) !important; }
+#wb-root .task-item.priority-high { border-left-color: var(--danger) !important; }
+#wb-root .task-item.priority-medium { border-left-color: var(--warn) !important; }
+#wb-root .task-item.priority-low { border-left-color: var(--line-strong) !important; }
+#wb-root .task-item.done { opacity: .72 !important; border-left-color: var(--ok) !important; }
+#wb-root .task-item.done .t-title { color: var(--muted) !important; }
+#wb-root .t-check {
+  border: 1.5px solid var(--line-strong) !important;
+  border-radius: var(--r-xs) !important;
+  background: var(--surface) !important;
+  color: transparent !important;
+  font-size: 12px !important;
+}
+#wb-root .t-check:hover { border-color: var(--brand) !important; background: var(--brand-soft) !important; color: var(--brand) !important; }
+#wb-root .task-item.done .t-check { border-color: var(--ok) !important; background: var(--ok) !important; color: #fff !important; }
+#wb-root .t-title { font-size: var(--fs-md) !important; font-weight: 600 !important; color: var(--ink) !important; }
+#wb-root .t-note { font-size: var(--fs-sm) !important; }
+#wb-root .rarity-stars i { background: var(--line-strong) !important; }
+
+/* 论文阅读助手已是原生页面，样式在 css/reader.css 中维护 */
+
+/* 看板 */
+#wb-root .kanban-head { border-bottom: 1px solid var(--line-soft) !important; color: var(--muted) !important; font-size: var(--fs-sm) !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; }
+#wb-root .kanban-head .count { background: var(--surface-2) !important; color: var(--ink) !important; border-radius: var(--r-pill) !important; font-size: var(--fs-xs) !important; }
+#wb-root .kanban-card,
+#wb-root .kan-card { border: 1px solid var(--line) !important; border-radius: var(--r-sm) !important; background: var(--surface-2) !important; box-shadow: none !important; }
+#wb-root .kan-card:hover { border-color: var(--brand-border) !important; }
+#wb-root .kan-card.drag-over { border-color: var(--brand) !important; background: var(--brand-soft) !important; }
+
+/* 弹窗、抽屉、提示 */
+#wb-root .modal,
+#wb-root .rp-dialog { box-shadow: var(--sh-3) !important; border-radius: var(--r-lg) !important; }
+#wb-root .modal-actions,
+#wb-root .rp-dialog-actions { gap: var(--sp-2) !important; }
+#wb-root .drawer-mask,
+#wb-root .modal-mask { background: rgba(20, 24, 32, .34) !important; }
+#wb-root .task-center-drawer,
+#wb-root .assistant-drawer { border-left: 1px solid var(--line) !important; box-shadow: var(--sh-3) !important; background: var(--surface) !important; }
+#wb-root .drawer-head,
+#wb-root .task-center-head,
+#wb-root .chat-input-row { border-bottom: 1px solid var(--line) !important; background: var(--surface) !important; }
+#wb-root .task-center-head h2 { font-size: var(--fs-xl) !important; }
+#wb-root .task-center-head > div > span { color: var(--muted) !important; font-size: var(--fs-xs) !important; letter-spacing: .06em !important; }
+#wb-root .toast { border: 1px solid var(--line) !important; border-radius: var(--r-sm) !important; box-shadow: var(--sh-2) !important; font-size: var(--fs-base) !important; }
+#wb-root .toast.ok { border-color: var(--ok-border) !important; }
+#wb-root .toast.err { border-color: var(--danger-border) !important; }
+#wb-root .spinner { border-color: var(--brand-soft) !important; border-top-color: var(--brand) !important; }
+
+/* 装饰性侧边条收敛 */
+#wb-root .task-side-rail { opacity: .5 !important; color: var(--faint) !important; font-size: var(--fs-xs) !important; letter-spacing: .06em !important; }
+
+/* 旧工业风残留：主内容区游戏贴图水印 / 启动页联名 logo。
+   仅用 CSS 隐藏（DOM 保留），boot-sequence.js 的 .animate() 仍可正常调用。
+   如需恢复联名启动画面，删掉下面 .boot-* 三条即可。 */
+#wb-root .main::after { opacity: 0 !important; background: none !important; }
+.boot-endfield-logo,
+.boot-logo-divider { display: none !important; }
+.boot-identity { grid-template-columns: minmax(220px, 1fr) !important; justify-items: center !important; }
+.boot-project-logo > span { margin-top: 10px !important; border-top-color: rgba(255, 255, 255, .28) !important; }
+
+/* 四视图切换器的内联 SVG 与 sprite 图标同风格：统一线宽 1.75，
+   并让 SVG 不参与事件委托的 e.target（closest('[data-view]') 不受影响）。
+   用 #wb-root 提升特异性，保证不被后加载的 calendar-views.css 反覆盖。 */
+#wb-root .tcv-ico svg,
+#wb-root .tcv-tab svg {
+  width: 16px !important;
+  height: 16px !important;
+  stroke-width: 1.75 !important;
+  pointer-events: none !important;
+}
+
+/* 日历容器：只收敛外观，内部 .tc-* / .tcv-* 全部交给 calendar-views.css */
+.task-calendar { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-1); }
+.tc-title, .tc-day { color: var(--ink); }
+.tc-title small, .tc-weekdays span, .tc-legend, .tc-more, .tc-legend-hint { color: var(--muted); font-size: var(--fs-xs); letter-spacing: 0; text-transform: none; }
+.tc-cell { border-color: var(--line); background: var(--surface-2); }
+.tc-cell.today { border-color: var(--brand); background: var(--brand-softer); }
+.tc-cell.selected { outline-color: var(--brand); }
+.tc-cell.has-overdue { border-left-color: var(--danger); }
+.tc-task { border-left-color: var(--line-strong); background: var(--surface); color: var(--ink); font-size: var(--fs-xs); }
+.tc-task.p-high { border-left-color: var(--danger); }
+.tc-task.p-medium { border-left-color: var(--warn); }
+.tc-task.p-low { border-left-color: var(--line-strong); }
+.tc-task.is-overdue { background: var(--danger-soft); color: var(--danger); border-left-color: var(--danger); }
+.tc-task.is-done { border-left-color: var(--ok); color: var(--muted); }
+.tc-dot.p-high { border-left-color: var(--danger); }
+.tc-dot.p-medium { border-left-color: var(--warn); }
+.tc-dot.is-overdue { background: var(--danger-soft); border-left-color: var(--danger); }
+.tc-dot.is-done { border-left-color: var(--ok); }
+
+/* ------------------------------------------------------------ 定向缺陷修补 */
+/* index.html 里写的是 class="btn btn-sm danger"（空格类名），旧 CSS 只定义
+   .btn-danger，所以「批量删除」等危险按钮一直没上危险色。两种写法都兼容。 */
+#wb-root .btn.danger {
+  background: var(--surface) !important;
+  border-color: var(--danger-border) !important;
+  color: var(--danger) !important;
+}
+#wb-root .btn.danger:hover {
+  background: var(--danger-soft) !important;
+  border-color: var(--danger) !important;
+  color: var(--danger) !important;
+}
+/* 禁用按钮不应被 hover 反色 */
+#wb-root .btn:disabled:hover,
+#wb-root .btn[disabled]:hover {
+  background: var(--surface-2) !important;
+  border-color: var(--line-strong) !important;
+  color: var(--faint) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* 主题里残留的硬编码颜色：品红行内代码、错误消息、逾期文字 */
+#wb-root .markdown code {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-xs) !important;
+  color: var(--brand-hover) !important;
+}
+#wb-root .msg.error,
+#wb-root .msg.err {
+  background: var(--danger-soft) !important;
+  border-color: var(--danger-border) !important;
+  color: var(--danger) !important;
+}
+#wb-root .rp-late,
+#wb-root .research-row-meta.is-late { color: var(--danger) !important; }
+
+/* Agent 任务状态四态统一 */
+#wb-root .task-state.done { background: var(--ok-soft) !important; border-color: var(--ok-border) !important; color: var(--ok) !important; }
+#wb-root .task-state.needs_input { background: var(--warn-soft) !important; border-color: var(--warn-border) !important; color: var(--warn) !important; }
+#wb-root .task-state.failed,
+#wb-root .task-state.error { background: var(--danger-soft) !important; border-color: var(--danger-border) !important; color: var(--danger) !important; }
+
+/* 看板三态色条：待办中性 / 进行中主色 / 已完成成功色 */
+#wb-root .kanban-col[data-status="todo"] { border-top: 3px solid var(--line-strong) !important; }
+#wb-root .kanban-col[data-status="doing"] { border-top: 3px solid var(--brand) !important; }
+#wb-root .kanban-col[data-status="done"] { border-top: 3px solid var(--ok) !important; }
+#wb-root .kanban-head.doing::before { background: var(--brand) !important; border-color: var(--brand) !important; box-shadow: none !important; }
+#wb-root .kanban-head.done::before { background: var(--ok) !important; border-color: var(--ok) !important; }
+
+/* 字段标签间距回到 4px 刻度 */
+#wb-root .field-label { margin-top: var(--sp-3) !important; }
+
+/* 旧主题残留的荧光黄硬编码（启动动画光晕 / 进度条），统一到系统蓝 */
+.boot-loader-track > i { box-shadow: 0 0 34px rgba(10, 132, 255, .45) !important; }
+.boot-yellow-wipe { background: var(--brand) !important; }
+.boot-status-copy span { background: var(--brand) !important; color: #ffffff !important; }
+
+/* 月视图沿用 calendar.css 的 2px/3px 硬边，这里对齐到 1~2px 细线 */
+.tc-cell.today { border-width: 1px; }
+.tc-cell.has-overdue { border-left-width: 2px; }
+.tc-task { border-left-width: 2px; }
+
+/* -------------------------------------------- 今日科研 · 时间范围切换 */
+/* 今日 / 本周 / 本月 / 本年 / 全部 五档从左到右横排；窄屏可横向滚动，不换行遮挡 */
+#wb-root .research-range {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+  margin: 0 0 16px !important;
+}
+#wb-root .research-range-label {
+  font-size: var(--fs-sm) !important;
+  font-weight: 500 !important;
+  color: var(--muted) !important;
+  white-space: nowrap !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+#wb-root .research-range-seg {
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+}
+#wb-root .research-range-seg .seg-btn { flex: 0 0 auto !important; min-width: 56px !important; }
+/* 未选中档统一压成中性灰、透明底，避免旧主题残留让某一档看起来像被选中 */
+#wb-root .research-range-seg .seg-btn:not(.active) {
+  background: transparent !important;
+  color: var(--muted) !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+#wb-root .research-range-seg .seg-btn:not(.active):hover {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+}
+/* 选中档用浅蓝底 + 蓝色描边，和未选中态拉开对比 */
+#wb-root .research-range-seg .seg-btn.active {
+  background: var(--brand-soft) !important;
+  color: var(--brand-hover) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 0 0 1px var(--brand-border) !important;
+}
+/* 五个范围分组同时展开，组间用细分隔线区分，不再靠点击切换 */
+#wb-root .research-range-group {
+  border-top: 1px solid var(--line) !important;
+  padding-top: 16px;
+  margin-top: 18px;
+  scroll-margin-top: 12px;
+}
+#wb-root .research-range-group:first-child {
+  border-top: 0 !important;
+  padding-top: 0;
+  margin-top: 0;
+}
+/* 分组标题做成浅灰条 + 左侧蓝色竖条，与组内任务行的细线明显区分 */
+#wb-root .research-range-group-head {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 10px !important;
+  margin-bottom: 10px !important;
+  padding: 8px 10px !important;
+  background: var(--surface-2) !important;
+  border-left: 3px solid var(--brand) !important;
+  border-radius: var(--r-xs) !important;
+}
+#wb-root .research-range-group-head h3 {
+  margin: 0 !important;
+  font-size: var(--fs-md) !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+#wb-root .research-range-group-head small {
+  font-size: var(--fs-xs) !important;
+  color: var(--muted) !important;
+}
+#wb-root .research-range-count {
+  display: inline-grid !important;
+  place-items: center !important;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+#wb-root .research-range-more {
+  margin-top: 6px !important;
+  font-size: var(--fs-xs) !important;
+  color: var(--muted) !important;
+}
+/* 空范围只留一行提示，不撑出大块空白 */
+#wb-root .research-range-group .research-empty {
+  padding: 6px 0 !important;
+  margin: 0 !important;
+  text-align: left !important;
+  font-size: var(--fs-xs) !important;
+}
+
+/* 今日安排单列通栏展示（已合并甘特排期与每日时间段） */
+#wb-root .research-overview {
+  grid-template-columns: 1fr !important;
+}
+@media (max-width: 760px) {
+  #wb-root .research-overview { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 560px) {
+  #wb-root .research-range { gap: 8px !important; }
+  #wb-root .research-range-seg { max-width: 100%; overflow-x: auto; }
+}
+
+/* ------------------------------------------------------------------ 响应式 */
+@media (max-width: 1120px) {
+  :root { --ctl-h: 32px; }
+  /* 旧主题把主区左右内边距用 !important 锁死在 36px，821~1120px 会挤压列宽 */
+  #wb-root .main,
+  #wb-root .main.workspace-light,
+  #wb-root .main[data-workspace] { padding: 24px 22px 40px !important; }
+  #wb-root .page-head h1 { font-size: 24px !important; }
+  #wb-root .head-actions { gap: var(--sp-2) !important; }
+  #wb-root .stat-strip { gap: var(--sp-2) !important; }
+  #wb-root .seg-btn { padding: 0 10px !important; }
+}
+@media (max-width: 820px) {
+  :root { --ctl-h: 32px; }
+  /* 回到原设计的 86px：68px 会把品牌名、折叠按钮和底部任务卡文字挤成竖排 */
+  #wb-root .app { --sidebar-width: 86px; }
+  /* 折叠态只保留可点击的图标：品牌名与底部卡片文字在 86px 内无法横排 */
+  #wb-root .brand { padding: 14px 8px !important; justify-content: center !important; }
+  #wb-root .brand::after { display: none !important; }
+  #wb-root .brand-mark { width: 34px !important; height: 34px !important; flex: 0 0 34px !important; }
+  #wb-root .sidebar-toggle { right: 3px !important; width: 20px !important; height: 20px !important; }
+  #wb-root .agent-task-card { min-height: 30px !important; padding: 6px !important; overflow: hidden !important; }
+  #wb-root .agent-task-head,
+  #wb-root .agent-task-card > strong,
+  #wb-root .agent-task-card > small,
+  #wb-root .assistant-square-copy { display: none !important; }
+  #wb-root .assistant-square { min-height: 42px !important; overflow: hidden !important; }
+  #wb-root .assistant-square-avatar { max-width: 34px !important; max-height: 34px !important; }
+  /* 旧主题把主区左右内边距用 !important 锁死在 36px，窄屏会挤压内容 */
+  #wb-root .main,
+  #wb-root .main.workspace-light,
+  #wb-root .main[data-workspace] { padding: 20px 18px 32px !important; }
+  #wb-root .page-head { flex-wrap: wrap !important; gap: var(--sp-2) !important; }
+  #wb-root .page-head h1 { font-size: var(--fs-xl) !important; }
+  #wb-root .head-actions { flex-wrap: wrap !important; }
+  #wb-root .input.ai-add-input { width: 100% !important; }
+  #wb-root .row2 { gap: var(--sp-2) !important; }
+  #wb-root .stat-strip { gap: var(--sp-2) !important; }
+  #wb-root .settings-grid,
+  #wb-root .gh-grid,
+  #wb-root .time-grid,
+  #wb-root .board-stats { gap: var(--sp-2) !important; }
+  #wb-root .btn,
+  #wb-root .btn-sm { padding: 0 10px !important; }
+}
+@media (max-width: 560px) {
+  #wb-root .page-head h1 { font-size: 18px !important; }
+  #wb-root .stat-strip,
+  #wb-root .row2,
+  #wb-root .kanban,
+  #wb-root .settings-grid,
+  #wb-root .gh-grid,
+  #wb-root .time-grid,
+  #wb-root .board-stats,
+  #wb-root .inspiration-workspace,
+  #wb-root .ach-stats { grid-template-columns: 1fr !important; }
+  #wb-root .seg { max-width: 100%; overflow-x: auto; }
+  #wb-root .head-actions { width: 100% !important; }
+  #wb-root .head-actions .btn { flex: 1 1 auto !important; }
+}
+
+/* ---------------------------------------------------------- 动效与无障碍 */
+@media (prefers-reduced-motion: reduce) {
+  #wb-root *, #wb-root *::before, #wb-root *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  科研工作台 · 应用图标
+  语义：分层工作台（两块叠放的面板）+ 四格工位网格 + 一枚完成对勾 + 工作台底座
+  画布：256 x 256，圆角底板 rx=56（约 56/256）
+  配色：#0a84ff（主）/ #c6dffc（浅蓝）/ #ffffff（负形）/ #1d1d1f（结构）
+  约束：纯 SVG、无外部引用、无文字标签、无位图；最小 16px 下所有元素 >= 1px
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="科研工作台应用图标">
+  <!-- 圆角底板 -->
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="#0a84ff"/>
+
+  <!-- 后层面板：向右上偏移，形成「分层」 -->
+  <rect x="56" y="48" width="160" height="120" rx="26" fill="#c6dffc"/>
+
+  <!-- 前层主工作面板（白色负形，16px 下约 10 x 7.5px） -->
+  <rect x="40" y="68" width="160" height="120" rx="26" fill="#ffffff"/>
+
+  <!-- 2 x 2 网格工位 -->
+  <g fill="#c6dffc">
+    <rect x="54" y="92" width="36" height="30" rx="8"/>
+    <rect x="96" y="92" width="36" height="30" rx="8"/>
+    <rect x="54" y="132" width="36" height="30" rx="8"/>
+    <rect x="96" y="132" width="36" height="30" rx="8"/>
+  </g>
+
+  <!-- 完成对勾：粗描边 18 单位（16px 下约 1.1px），不糊 -->
+  <path d="M146 124 L160 140 L188 106" fill="none" stroke="#1d1d1f" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 工作台底座：深墨结构 -->
+  <rect x="80" y="188" width="96" height="16" rx="8" fill="#1d1d1f"/>
+</svg>

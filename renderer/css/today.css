@@ -1,0 +1,268 @@
+.boot-sequence[hidden] { display: none; }
+
+#page-today {
+  --research-ink: #14262b;
+  --research-muted: #53666b;
+  --research-line: #d9e4e2;
+  --research-accent: #176153;
+  --research-paper: #f4f8f6;
+  max-width: 1220px;
+  margin-inline: auto;
+}
+
+#page-today .page-head { margin-bottom: 14px !important; }
+
+.research-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.research-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.research-panel {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--research-line);
+  border-top: 3px solid var(--research-accent);
+  border-radius: 5px;
+  background: #fff;
+}
+
+.research-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.research-panel h2,
+.research-templates h2 {
+  margin: 0;
+  color: var(--research-ink);
+  font-size: 17px;
+}
+
+.research-link {
+  border: 0;
+  padding: 4px;
+  background: none;
+  color: var(--research-accent);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.research-link:hover { text-decoration: underline; }
+
+.research-summary,
+.research-empty,
+.research-templates > p {
+  margin: 0;
+  color: var(--research-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.research-empty { padding: 18px 0 8px; }
+.research-list { padding: 0; margin: 8px 0 0; list-style: none; }
+.research-list li { border-top: 1px solid var(--research-line); }
+
+.research-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 3px;
+  border: 0;
+  background: none;
+  color: var(--research-ink);
+  text-align: left;
+}
+
+button.research-row { cursor: pointer; }
+button.research-row:hover { background: var(--research-paper); }
+.research-row-main { display: grid; min-width: 0; gap: 3px; }
+.research-row-main strong { font-size: 13px; overflow-wrap: anywhere; }
+.research-row-main small, .research-row-meta { color: var(--research-muted); font-size: 12px; }
+.research-row-meta { flex-shrink: 0; }
+.research-row-meta.is-late { color: #a13326; }
+.research-row-meta.is-done { color: var(--research-accent); }
+.research-agenda-row { justify-content: flex-start; }
+
+.research-panel-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.research-agenda-section + .research-agenda-section {
+  margin-top: 14px;
+}
+
+.research-agenda-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--research-muted);
+  margin: 4px 0 6px;
+}
+
+.research-gantt-list li {
+  border-top: 1px solid var(--research-line);
+}
+
+.research-gantt-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 2px;
+}
+
+.research-gantt-check {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1.5px solid #9fb3c8;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+
+.research-gantt-check:hover {
+  border-color: #0a84ff;
+  background: #eff6ff;
+}
+
+.research-gantt-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--research-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.research-gantt-main:hover {
+  background: #f1f6ff;
+}
+
+.research-gantt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.research-gantt-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--research-ink);
+  overflow-wrap: anywhere;
+}
+
+.research-gantt-badge {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.research-gantt-badge.is-normal { background: #eef3f8; color: #53666b; }
+.research-gantt-badge.is-soon { background: #fff3e6; color: #c76b00; }
+.research-gantt-badge.is-today,
+.research-gantt-badge.is-overdue { background: #fdecec; color: #c23b2b; }
+
+.research-gantt-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: #e8eff6;
+  overflow: hidden;
+}
+
+.research-gantt-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  min-width: 6px;
+}
+
+.research-gantt-fill.p-high { background: linear-gradient(90deg, #e05252, #f07167); }
+.research-gantt-fill.p-medium { background: linear-gradient(90deg, #0a84ff, #389bff); }
+.research-gantt-fill.p-low { background: linear-gradient(90deg, #64748b, #8696ab); }
+.research-gantt-fill.is-overdue { background: linear-gradient(90deg, #c23b2b, #e05252); }
+
+.research-gantt-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--research-muted);
+}
+
+.research-gantt-tag {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11px;
+}
+
+.research-agenda-foot {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--research-line);
+  font-size: 12px;
+  color: var(--research-muted);
+}
+
+.research-templates { margin-top: 24px; }
+.research-templates > p { margin: 5px 0 12px; }
+.research-template-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+.research-template {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 12px;
+  border: 1px solid var(--research-line);
+  border-radius: 5px;
+  background: var(--research-paper);
+  color: var(--research-ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.research-template:hover { border-color: var(--research-accent); background: #e9f3ee; }
+.research-template small { color: var(--research-accent); font: 600 11px var(--mono); }
+.research-template strong { font-size: 14px; }
+.research-template span { color: var(--research-muted); font-size: 12px; line-height: 1.45; }
+
+@media (max-width: 1050px) {
+  .research-template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .research-overview { grid-template-columns: 1fr; }
+}

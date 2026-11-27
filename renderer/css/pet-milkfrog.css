@@ -1,0 +1,45 @@
+/* 奶蛙桌宠 V3：Canvas 骨架模型
+ * 模型在 canvas 内以 120x120 逻辑坐标绘制，高分屏 3 倍分辨率。
+ * 不用任何绿色：状态点、光晕统一暖色，跟奶蛙的黄/奶油配色一致。
+ */
+#petBall .pet-milk-model {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+
+#petBall .pet-milk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: scale(1.16) translateY(-1%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+/* 模型接管后隐藏静态图 + 原来那套 CSS 青蛙/SVG */
+#petBall.milk-on .pet-milk { opacity: 0 !important; }
+#petBall.milk-on .pet-ball-inner,
+#petBall.milk-on .frog-frame { display: none !important; }
+
+/* 外发光：改成暖色微光，别再透出绿色 */
+#petBall.milk-on .pet-halo {
+  background: radial-gradient(circle at 50% 52%, rgba(255, 206, 112, .18), rgba(255, 206, 112, .04) 58%, transparent 72%);
+  opacity: .55;
+}
+
+/* 聊天气泡头像也换成奶蛙 */
+.pet-chat .companion-avatar img.milk-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
