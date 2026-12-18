@@ -269,6 +269,29 @@
     'back': [
       ['path', { d: 'M10 5l-7 7 7 7' }],
       ['path', { d: 'M3 12h11a7 7 0 0 1 7 7' }]
+    ],
+    'power': [
+      ['path', { d: 'M13 2.5L4.5 13.5H12L11 21.5L19.5 10.5H12L13 2.5Z' }]
+    ],
+    'usage': [
+      ['rect', { x: 3, y: 4, width: 18, height: 12, rx: 2 }],
+      ['path', { d: 'M8 20h8' }],
+      ['path', { d: 'M12 16v4' }],
+      ['path', { d: 'M7 11l3-3 2.5 2.5L16.5 7' }]
+    ],
+    'watermark': [
+      ['path', { d: 'M4 7V5a2 2 0 0 1 2-2h2' }],
+      ['path', { d: 'M16 3h2a2 2 0 0 1 2 2v2' }],
+      ['path', { d: 'M20 17v2a2 2 0 0 1-2 2h-2' }],
+      ['path', { d: 'M8 21H6a2 2 0 0 1-2-2v-2' }],
+      ['path', { d: 'M7.5 8.8h5' }],
+      ['path', { d: 'M7.5 15.2h4.5' }],
+      ['path', { d: 'M3.5 12h17' }],
+      ['path', { d: 'M15.2 6.8h2.2c.6 0 1 .4 1 .9 0 .4-.2.7-.7 1L15.2 10h3.2' }]
+    ],
+    'submissions': [
+      ['path', { d: 'M21 3L10 14' }],
+      ['path', { d: 'M21 3l-6.5 18-3.5-7-7-3.5L21 3z' }]
     ]
   };
 
@@ -284,6 +307,7 @@
     'reader': 'reader',
     'projects': 'projects',
     'pm': 'thesis',
+    'submissions': 'submissions',
     'inspirations': 'ideas',
     'reports': 'reports',
     'github': 'github',
@@ -294,6 +318,9 @@
     'site': 'site',
     'assetTrends': 'asset-trends',
     'financeRecords': 'finance-records',
+    'power': 'power',
+    'usage': 'usage',
+    'watermark': 'watermark',
     'settings': 'settings'
   };
 

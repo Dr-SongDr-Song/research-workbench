@@ -8,6 +8,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('api', {
   app: {
     getVersion: () => ipcRenderer.invoke('app:getVersion'),
+    restart: () => ipcRenderer.invoke('app:restart'),
     getAutoLaunch: () => ipcRenderer.invoke('app:getAutoLaunch'),
     setAutoLaunch: (on) => ipcRenderer.invoke('app:setAutoLaunch', on)
   },
@@ -122,6 +123,7 @@ contextBridge.exposeInMainWorld('api', {
     exportCsv: () => ipcRenderer.invoke('workbench-sync:export-csv'),
     configure: (address, token) => ipcRenderer.invoke('workbench-sync:configure', address, token),
     openData: () => ipcRenderer.invoke('workbench-sync:open-data'),
+    saveTrendsConfig: (cfg) => ipcRenderer.invoke('workbench-sync:save-trends-config', cfg),
     onDataChanged: (cb) => ipcRenderer.on('workbench-sync:agenda-changed', (e, payload) => cb(payload)),
   },
   reminder: {
@@ -139,8 +141,13 @@ contextBridge.exposeInMainWorld('api', {
     fileExists: (p) => ipcRenderer.invoke('pm:fileExists', p),
     saveNote: (key, change) => ipcRenderer.invoke('pm:saveNote', key, change),
     readFolder: (key, folder) => ipcRenderer.invoke('pm:readFolder', key, folder),
-    openFolder: (key) => ipcRenderer.invoke('pm:openFolder', key),
-    findFiles: (key, query) => ipcRenderer.invoke('pm:findFiles', key, query)
+    openFolder: (key, sub) => ipcRenderer.invoke('pm:openFolder', key, sub),
+    findFiles: (key, query) => ipcRenderer.invoke('pm:findFiles', key, query),
+    addShortcut: (key, target) => ipcRenderer.invoke('pm:addShortcut', key, target),
+    pickShortcutFolder: (key) => ipcRenderer.invoke('pm:pickShortcutFolder', key),
+    removeShortcut: (key, id) => ipcRenderer.invoke('pm:removeShortcut', key, id),
+    shortcutStatus: (key) => ipcRenderer.invoke('pm:shortcutStatus', key),
+    relocateShortcut: (key, id) => ipcRenderer.invoke('pm:relocateShortcut', key, id)
   },
   site: {
     status: () => ipcRenderer.invoke('site:status'),
@@ -155,3 +162,19 @@ contextBridge.exposeInMainWorld('api', {
     setViewport: (width, height) => ipcRenderer.invoke('site:viewport', { width, height })
   }
 });
+
+;contextBridge.exposeInMainWorld('powerLog',{
+  read:(day,full)=>ipcRenderer.invoke('meter:read',day,full),
+  summary:(limit)=>ipcRenderer.invoke('meter:summary',limit),
+  openDir:()=>ipcRenderer.invoke('meter:openDir')
+});
+;contextBridge.exposeInMainWorld('usageLog',{
+  read:(day,full)=>ipcRenderer.invoke('usage:read',day,full),
+  summary:(limit)=>ipcRenderer.invoke('usage:summary',limit),
+  openDir:()=>ipcRenderer.invoke('meter:openDir')
+});
+;contextBridge.exposeInMainWorld('elsevierTracker',{
+  fetch:(input)=>ipcRenderer.invoke('submissions:elsevierFetch',input),
+  openWechat:(url)=>ipcRenderer.invoke('submissions:elsevierWechatSync',url)
+});
+

@@ -284,6 +284,7 @@ function status() {
   const data = readJson(path.join(root(), 'snapshot.json'));
   return {
     enabled, address: readJson(configFile())?.address || '', online: remoteReady, days: cachedDays,
+    fundReportedAt: data?.fundReportedAt || '', dailyProfitDate: data?.dailyProfitDate || '',
     refreshStatus: updateStatus, fetchedAt: data?.fetchedAtUtc || '',
     total: data?.totalAssetsExcludingAccumulatedGold ?? '', cash: data?.cashAssets ?? '',
     protocol: 2, devices: devices(), lastLogError,
@@ -375,4 +376,38 @@ function openData() {
   });
 }
 
-module.exports = { start, stop, reconfigure, status, devices, setEnabled, configure, refresh, copyPassword, copyAddress, copyPairingCode, trends, exportCsv, openData };
+function saveTrendsConfig(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+  try {
+    const directory = root();
+    fs.mkdirSync(directory, { recursive: true });
+    const cleanRuleList = list => Array.isArray(list)
+      ? list.slice(0, 12).map(r => ({
+          amount: Math.max(0, Number(r?.amount) || 0),
+          schedule: String(r?.schedule || 'workday').slice(0, 16),
+        }))
+      : [];
+    const clean = {
+      dcaRules: {
+        growth: cleanRuleList(raw.dcaRules?.growth),
+        stable: cleanRuleList(raw.dcaRules?.stable),
+      },
+      goals: Array.isArray(raw.goals)
+        ? [...new Set(raw.goals.map(Number).filter(v => Number.isFinite(v) && v > 0).map(Math.round))].sort((a, b) => a - b).slice(0, 12)
+        : [20000, 30000, 50000],
+      monthlyIncome: Math.max(0, Number(raw.monthlyIncome) || 0),
+      monthlyExpense: Math.max(0, Number(raw.monthlyExpense) || 0),
+      cashReserve: Math.max(0, Number(raw.cashReserve) || 0),
+      targetStablePct: Math.min(100, Math.max(0, Math.round(Number(raw.targetStablePct) || 0))),
+      rateStable: Math.min(50, Math.max(0, Number(raw.rateStable) || 0)),
+      rateGrowth: Math.min(50, Math.max(0, Number(raw.rateGrowth) || 0)),
+      updatedAtUtc: new Date().toISOString(),
+    };
+    writeJson(path.join(directory, 'asset-trends-config.json'), clean);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+module.exports = { start, stop, reconfigure, status, devices, setEnabled, configure, refresh, copyPassword, copyAddress, copyPairingCode, trends, exportCsv, openData, saveTrendsConfig };

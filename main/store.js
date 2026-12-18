@@ -11,7 +11,7 @@ const path = require('path');
 const crypto = require('crypto');
 const assets = require('./asset-storage');
 
-const DOMAINS = ['tasks', 'projects', 'literature', 'inspirations', 'reports', 'githubSubs', 'agentTasks', 'activity', 'settings', 'timeLogs', 'dailyPlans', 'dailyTemplates', 'weeklyTemplates', 'fitnessPlans', 'fitnessLogs', 'assistantSessions', 'assistantMessages', 'litCollections', 'litRelations', 'achievements', 'pmProjects', 'pmFiles', 'monthlyFinances', 'dailyFinances'];
+const DOMAINS = ['tasks', 'projects', 'literature', 'inspirations', 'reports', 'githubSubs', 'agentTasks', 'activity', 'settings', 'timeLogs', 'dailyPlans', 'dailyTemplates', 'weeklyTemplates', 'fitnessPlans', 'fitnessLogs', 'assistantSessions', 'assistantMessages', 'litCollections', 'litRelations', 'achievements', 'pmProjects', 'pmFiles', 'monthlyFinances', 'dailyFinances', 'submissions'];
 
 const memoryCache = {};
 let dirCache = null;
@@ -281,9 +281,21 @@ function copyFileDirectory(srcRoot, destRoot, name, replace) {
   return count;
 }
 
+function syncPowerMonitorPointer(dir) {
+  try {
+    const base = path.join(process.env.LOCALAPPDATA || '', 'WorkbenchPower');
+    const target = path.join(dir || dataDir(), 'power-monitor');
+    fs.mkdirSync(target, { recursive: true });
+    if (fs.existsSync(base)) {
+      fs.writeFileSync(path.join(base, 'data-dir.txt'), target, 'utf-8');
+    }
+  } catch (e) { /* 忽略采集器指针同步异常 */ }
+}
+
 function copyAttachments(srcRoot, destRoot, { replace = true } = {}) {
   const attachments = copyFileDirectory(srcRoot, destRoot, ATTACH_DIR, replace);
   copyFileDirectory(srcRoot, destRoot, 'project-versions', replace);
+  copyFileDirectory(srcRoot, destRoot, 'power-monitor', replace);
   return attachments;
 }
 
@@ -338,6 +350,7 @@ function setDataDir(targetDir) {
     }
     fs.writeFileSync(pointerPath(), dir, 'utf-8');
     clearCache();
+    syncPowerMonitorPointer(dir);
     return { dir, mode };
   }
   return { dir, mode: 'unchanged' };
@@ -347,7 +360,9 @@ function setDataDir(targetDir) {
 function resetDataDir() {
   try { fs.unlinkSync(pointerPath()); } catch (e) { /* 指针不存在时忽略 */ }
   clearCache();
-  return dataDir();
+  const d = dataDir();
+  syncPowerMonitorPointer(d);
+  return d;
 }
 
 /** 把当前数据完整复制成一个可拷走、可拷回的独立文件夹 */
@@ -452,5 +467,6 @@ module.exports = {
   setDataDir, resetDataDir, copyToFolder, restoreFromFolder,
   addAttachmentFiles, removeAttachment, attachmentPath,
   taskStats,
-  dataDir
+  dataDir,
+  syncPowerMonitorPointer
 };

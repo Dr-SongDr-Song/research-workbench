@@ -37,6 +37,104 @@ RESPONSE_V2 = b"research-workbench-sync-v2:response"
 PROTOCOL = 2
 MAX_SIZE = asset_sync.MAX_PACKET
 MAX_EDITS = 20
+
+from functools import lru_cache
+from datetime import timedelta
+
+_RESEARCH = set("code antigravity researchworkbench zotero origin64 origin matlab winword excel powerpnt wps et wpp pycharm64 idea64 obsidian windowsterminal powershell pwsh cmd python pythonw jupyter rstudio solidworks materialsstudio chemdraw endnote cajviewer cursor windsurf claude codex cherrystudio notepad notepad++".split()) | {"lm studio"}
+
+@lru_cache(maxsize=96)
+def _monitor_day(file, modified, size, usage):
+    last = 0
+    prev = None
+    active = idle = focus = 0
+    apps = {}
+    wh = [0., 0.]
+    peaks = [None, None]
+    duration = 0
+    with file.open(encoding="utf-8-sig", errors="replace") as stream:
+        for line in stream:
+            cols = line.strip().split(",", 3)
+            if len(cols)<3 or not re.fullmatch(r"[0-9]{10}",cols[0]):
+                continue
+            t = int(cols[0])
+            if t < 1700000000: continue
+            dt = t-last
+            if usage:
+                if prev and 0<dt<=15:
+                    app,away = prev
+                    if away: idle += dt
+                    else:
+                        apps[app] = apps.get(app,0)+dt
+                        active += dt
+                        if app.lower().removesuffix(".exe") in _RESEARCH: focus += dt
+                app = cols[1].strip()[:64] or "unknown"
+                prev = (app,cols[2].strip()=="1" or app=="idle")
+            else:
+                if len(cols)!=3 or not all(re.fullmatch(r"[0-9]{0,10}",v) for v in cols[1:]): continue
+                watts = [int(v)/1000 if v else None for v in cols[1:]]
+                if prev and 0<dt<=15:
+                    duration += dt
+                    for i,v in enumerate(watts):
+                        if v is not None:
+                            if i==1 and prev[i] is not None: v=(v+prev[i])/2
+                            wh[i]+=v*dt/3600
+                for i,v in enumerate(watts):
+                    if v is not None: peaks[i]=max(peaks[i] or 0,v)
+                prev = watts
+            last = t
+    if not last: return None
+    if usage:
+        return dict(at=last,active=active,idle=idle,focus=focus,apps=sorted(apps.items(),key=lambda p:-p[1])[:12])
+    return dict(at=last,w=prev,peak=peaks,sec=duration,wh=[round(v,3) for v in wh])
+
+def _mobile_monitor(root):
+    base = Path(root).parent
+    now = datetime.now(timezone(timedelta(hours=8)))
+    result = dict(at=int(now.timestamp()),days=[],papers=[],errors=[])
+    for offset in range(30):
+        date=(now.date()-timedelta(days=offset)).isoformat()
+        item={"date":date}
+        for key,prefix in (("power",""),("usage","usage-")):
+            file=base/"power-monitor"/(prefix+date+".csv")
+            try:
+                st=file.stat()
+                row=_monitor_day(file,st.st_mtime_ns,st.st_size,bool(prefix))
+                if row: item[key]=row
+            except FileNotFoundError: pass
+            except (OSError,ValueError):
+                if key not in result["errors"]: result["errors"].append(key)
+        if len(item)>1: result["days"].append(item)
+    try:
+        file=base/"submissions.json"
+        papers=json.loads(file.read_text(encoding="utf-8-sig")) if file.exists() else []
+        if not isinstance(papers,list): raise ValueError()
+        for it in papers:
+            if not isinstance(it,dict): continue
+            ed=it.get("elsevierData") or {}
+            rs=ed.get("ReviewSummary") or {}
+            comments=[c for c in it.get("comments") or [] if isinstance(c,dict)]
+            p={k:str(it.get(k) or "")[:n] for k,n in (("title",300),("journal",140),("stage",30),("deadline",10),("elsevierSyncedAt",32))}
+            p.update(done=sum(bool(c.get("done")) for c in comments),total=len(comments))
+            for source,key,name in [(ed,"Status","status"),(ed,"LatestRevisionNumber","round"),(rs,"ReviewInvitationsSent","sent"),(rs,"ReviewInvitationsAccepted","accepted"),(rs,"ReviewsCompleted","completed")]:
+                val=str(source.get(key,""))
+                if re.fullmatch(r"[0-9]{1,7}\+?",val): p[name]=val
+            result["papers"].append(p)
+        result["papers"].sort(key=lambda p:(p["stage"] in ("accepted","rejected"),p["deadline"] or "9999"))
+        result["count"]=len(result["papers"])
+        result["papers"]=result["papers"][:200]
+    except (OSError,ValueError,TypeError,AttributeError):
+        result["errors"].append("papers")
+    return result
+
+def _attach_monitor(response, root):
+    try:
+        response["monitor"]=_mobile_monitor(root)
+    except Exception:
+        # An unreadable optional dashboard must not interrupt queued phone edits.
+        pass
+
+
 DEVICES_FILE = "sync-devices.json"
 DEVICE_LIMIT = 20
 DEVICE_TTL_MS = 90 * 24 * 3600 * 1000
@@ -211,7 +309,7 @@ def copy_assets(source, destination):
         raise ValueError("Invalid asset copy path")
     database = source / "asset-history.sqlite"
     names = ("snapshot.json", "workbench-sync.key", "asset-sync-pairing.key", "tunnel.json",
-             "settings.json", DEVICES_FILE)
+             "settings.json", "asset-trends-config.json", DEVICES_FILE)
     destination.parent.mkdir(parents=True, exist_ok=True)
     if not database.is_file() and not any((source / name).is_file() for name in names):
         return
@@ -307,6 +405,34 @@ def safe_fund(root):
     data.pop("bankFundFlows", None)
     data.pop("bankFundFlowsComplete", None)
     return data
+
+
+def safe_trends_config(root):
+    default_cfg = {
+        "dcaRules": {"growth": [], "stable": []},
+        "goals": [20000, 30000, 50000],
+        "monthlyIncome": 3000,
+        "monthlyExpense": 1500,
+        "cashReserve": 0,
+        "targetStablePct": 70,
+        "rateStable": 3.0,
+        "rateGrowth": 6.0,
+    }
+    path = Path(root) / "asset-trends-config.json"
+    if not path.is_file():
+        return default_cfg
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8-sig"))
+        if not isinstance(raw, dict):
+            return default_cfg
+        out = dict(default_cfg)
+        for key in ("dcaRules", "goals", "monthlyIncome", "monthlyExpense",
+                    "cashReserve", "targetStablePct", "rateStable", "rateGrowth"):
+            if key in raw:
+                out[key] = raw[key]
+        return out
+    except (OSError, ValueError, TypeError):
+        return default_cfg
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -477,6 +603,8 @@ class Handler(BaseHTTPRequestHandler):
                 response["fund"] = fund
         except (OSError, ValueError):
             pass
+        response["assetTrendsConfig"] = safe_trends_config(cfg.root)
+        _attach_monitor(response, cfg.root)
         try:
             f_status, f_body = send_agenda(cfg.agenda, "finances", port=cfg.agenda_port)
             if f_status == 200:
@@ -587,6 +715,8 @@ class Handler(BaseHTTPRequestHandler):
                 response["fund"] = fund
         except (OSError, ValueError):
             pass
+        response["assetTrendsConfig"] = safe_trends_config(cfg.root)
+        _attach_monitor(response, cfg.root)
         try:
             f_status, f_body = send_agenda(cfg.agenda, "finances", port=cfg.agenda_port)
             if f_status == 200:

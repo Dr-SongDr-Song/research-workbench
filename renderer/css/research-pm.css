@@ -242,3 +242,49 @@
   #wb-root .pm-side { position: static; }
   #wb-root .pm-project-list { max-height: 180px; }
 }
+
+/* ================================================================
+ * 快捷入口：条目内子目录的独立入口（只登记位置，不复制、不移动内容）
+ * ================================================================ */
+#wb-root .pm-shortcuts .pm-section-head { flex-wrap: wrap; row-gap: 6px; }
+#wb-root .pm-shortcut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; }
+#wb-root .pm-shortcut {
+  display: grid; gap: 3px; min-width: 0; padding: 9px 11px;
+  border: 1px solid var(--line, #e2e5ec); border-radius: var(--r-sm, 10px);
+  background: var(--surface, #fff); transition: border-color .15s, background .15s;
+}
+#wb-root .pm-shortcut:hover { border-color: var(--brand-border, #bfdcff); background: var(--brand-softer, #f5f9ff); }
+#wb-root .pm-shortcut.is-active { border-color: var(--brand, #0a84ff); background: var(--brand-soft, #eaf3ff); box-shadow: inset 3px 0 0 var(--brand, #0a84ff); }
+#wb-root .pm-shortcut.is-stale { border-style: dashed; border-color: var(--warn-border, #f3dda6); background: var(--warn-soft, #fff5e2); }
+#wb-root .pm-shortcut-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#wb-root .pm-shortcut-ico { flex: 0 0 auto; font-size: 11px; color: var(--brand, #0a84ff); }
+#wb-root .pm-shortcut.is-stale .pm-shortcut-ico { color: var(--warn, #b8770a); }
+#wb-root .pm-shortcut-name {
+  flex: 1 1 auto; min-width: 0; font-size: var(--fs-base, 13px); font-weight: 650;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#wb-root .pm-shortcut.is-stale .pm-shortcut-name { color: var(--muted, #6e6e73); }
+#wb-root .pm-shortcut-path { font-size: 11px; color: var(--muted, #6e6e73); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#wb-root .pm-shortcut.is-stale .pm-shortcut-path { color: var(--warn, #b8770a); }
+#wb-root .pm-shortcut-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+#wb-root .pm-shortcut-actions .btn { padding: 3px 8px; font-size: 11px; }
+
+/* 文件树：目录行的星标与当前浏览位置 */
+#wb-root .pm-tree-crumb {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-right: auto;
+  font-size: 11px; color: var(--faint, #9aa0a9);
+}
+#wb-root .pm-crumb-here { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted, #6e6e73); }
+#wb-root .pm-crumb-sep { color: var(--faint, #9aa0a9); }
+#wb-root .pm-dir-row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line-soft, #eef0f4); }
+#wb-root .pm-dir-row .pm-dir { flex: 1 1 auto; min-width: 0; border-bottom: 0; }
+#wb-root .pm-dir-star {
+  flex: 0 0 auto; width: 24px; height: 26px; margin-right: 4px; padding: 0;
+  border: 1px solid transparent; border-radius: var(--r-xs, 6px); background: transparent;
+  color: var(--faint, #9aa0a9); font-size: 13px; line-height: 1; cursor: pointer; opacity: .45;
+  transition: opacity .15s, color .15s, border-color .15s, background .15s;
+}
+#wb-root .pm-dir-row:hover .pm-dir-star,
+#wb-root .pm-dir-star:focus-visible { opacity: 1; }
+#wb-root .pm-dir-star:hover { color: var(--brand, #0a84ff); background: var(--brand-softer, #f5f9ff); border-color: var(--brand-border, #bfdcff); }
+#wb-root .pm-dir-star.is-on { opacity: 1; color: var(--brand, #0a84ff); }

@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/asset-trends.css">
   <link rel="stylesheet" href="css/finance-records.css">
   <link rel="stylesheet" href="css/nav-groups.css">
+  <link rel="stylesheet" href="css/watermark.css">
 </head>
 <body id="wb-root">
   <div class="boot-sequence" id="bootSequence" role="status" aria-label="科研工作台正在加载" hidden>
@@ -66,6 +67,7 @@
         <a class="nav-item" data-page="reader" href="javascript:void(0)"><span class="nav-ico">03</span><span>论文阅读助手</span><small>READER</small></a>
         <a class="nav-item" data-page="projects" data-visibility-key="researchProjects" href="javascript:void(0)" hidden><span class="nav-ico">04</span><span>科研项目</span><small>PROJECT</small></a>
         <a class="nav-item" data-page="pm" href="javascript:void(0)"><span class="nav-ico">15</span><span>科研条目</span><small>ITEMS</small></a>
+        <a class="nav-item" data-page="submissions" href="javascript:void(0)"><span class="nav-ico"></span><span>投稿追踪</span><small id="subNavBadge">PAPER</small></a>
         <a class="nav-item" data-page="inspirations" href="javascript:void(0)"><span class="nav-ico">05</span><span>创作灵感</span><small>IDEAS</small></a>
         <a class="nav-item" data-page="reports" href="javascript:void(0)"><span class="nav-ico">06</span><span>日报 / 周报</span><small>REPORT</small></a>
         <a class="nav-item" data-page="github" href="javascript:void(0)"><span class="nav-ico">07</span><span>GitHub 热点</span><small>SIGNAL</small></a>
@@ -74,8 +76,11 @@
         <a class="nav-item" data-page="fitness" href="javascript:void(0)"><span class="nav-ico">10</span><span>运动健身</span><small>FITNESS</small></a>
         <a class="nav-item" data-page="achievements" href="javascript:void(0)"><span class="nav-ico">11</span><span>个人成果</span><small>ACHIEVE</small></a>
         <a class="nav-item" data-page="site" href="javascript:void(0)"><span class="nav-ico">14</span><span>我的主页</span><small>HOMEPAGE</small></a>
+        <a class="nav-item" data-page="watermark" href="javascript:void(0)"><span class="nav-ico"></span><span>文本水印检测</span><small>CLEAN</small></a>
         <a class="nav-item" data-page="assetTrends" href="#page-assetTrends"><span class="nav-ico"></span><span>资产与收支</span><small>FINANCE</small></a>
         <a class="nav-item" data-page="financeRecords" href="#page-financeRecords" hidden><span class="nav-ico"></span><span>收支记录</span></a>
+        <a class="nav-item" data-page="power" href="javascript:void(0)"><span class="nav-ico"></span><span>硬件功耗</span><small id="powerNavBadge">POWER</small></a>
+        <a class="nav-item" data-page="usage" href="javascript:void(0)"><span class="nav-ico"></span><span>使用监控</span><small id="usageNavBadge">USAGE</small></a>
         <a class="nav-item" data-page="settings" href="javascript:void(0)"><span class="nav-ico">12</span><span>设置</span><small>SYSTEM</small></a>
       </nav>
       <div class="sidebar-foot">
@@ -85,6 +90,10 @@
           <small id="agentTaskDetail">摘要、扫描与同步进度会显示在这里</small>
           <div class="agent-task-progress"><i id="agentTaskProgress"></i></div>
         </section>
+        <button type="button" class="app-restart-btn" id="appRestartBtn" title="重启科研工作台">
+          <span class="app-restart-ico" aria-hidden="true">↻</span>
+          <span class="app-restart-label">重启软件</span>
+        </button>
       </div>
     </aside>
 
@@ -151,6 +160,7 @@
             <button class="btn" type="button" data-destination="site">个人主页</button>
             <button class="btn" type="button" data-destination="board">进度看板</button>
             <button class="btn" type="button" data-destination="time">专注与时间记录</button>
+            <button class="btn" type="button" data-destination="watermark">文本水印检测</button>
           </nav>
         </details>
       </section>
@@ -1625,6 +1635,10 @@
           <div class="companion-footer-note"><span>聊天记录保存在本机</span><span>Enter 发送 · Shift+Enter 换行</span></div>
         </div>
       </section>
+      <section class="page" id="page-power"></section>
+      <section class="page" id="page-usage"></section>
+      <section class="page" id="page-watermark"></section>
+      <section class="page" id="page-submissions"></section>
     </main>
   </div>
 
@@ -2077,6 +2091,7 @@
   <script src="js/time.js"></script>
   <script src="js/daily-plan.js"></script>
   <script src="js/fitness.js"></script>
+  <script src="js/watermark.js"></script>
   <script src="js/assistant-actions.js"></script>
   <script src="js/agent/tool-registry.js"></script>
   <script src="js/agent/draft-memory.js"></script>
@@ -2098,5 +2113,5 @@
       <button class="btn btn-primary" id="petSend">发送</button>
     </div>
   </div>
-</body>
+<script src="./wb-power.js"></script><script src="./wb-usage.js"></script><script src="./wb-submissions.js"></script></body>
 </html>

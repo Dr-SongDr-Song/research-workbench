@@ -45,6 +45,7 @@ function ensureTray() {
   tray.setToolTip('科研工作台');
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: '显示主窗口', click: () => showMainWindow() },
+    { label: '重启科研工作台', click: () => { isQuitting = true; app.relaunch(); app.quit(); } },
     { type: 'separator' },
     { label: '退出科研工作台', click: () => { isQuitting = true; app.quit(); } }
   ]));
@@ -267,7 +268,333 @@ if (gotLock) {
       Promise.resolve(workbenchSync.stop()).catch(() => {}),
       new Promise((resolve) => setTimeout(resolve, 3000))
     ]).finally(() => {
+      try { app.releaseSingleInstanceLock(); } catch (e) { /* ignore */ }
       app.quit();
     });
   });
 }
+
+;(() => {
+ const { ipcMain, shell } = require('electron');
+ const powerDir = () => {
+  const d = path.join(store.getDataDirPath(), 'power-monitor');
+  try { fs.mkdirSync(d, { recursive: true }); } catch {}
+  return d;
+ };
+ try { store.syncPowerMonitorPointer(); } catch {}
+ const summaryCache = new Map();
+
+ function summarizePowerCsv(day, text) {
+  let prevT = 0, prevG = NaN;
+  let durationSec = 0, cpuSec = 0, gpuSec = 0;
+  let cpuWh = 0, gpuWh = 0;
+  let cpuSum = 0, cpuCnt = 0, cpuPeak = NaN;
+  let gpuSum = 0, gpuCnt = 0, gpuPeak = NaN;
+  let samples = 0;
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+   const l = lines[i].trim();
+   if (!/^\d{10},\d*,\d*$/.test(l)) continue;
+   const parts = l.split(',');
+   const t = +parts[0];
+   const c = parts[1] ? (+parts[1]) / 1000 : NaN;
+   const g = parts[2] ? (+parts[2]) / 1000 : NaN;
+   samples++;
+   if (Number.isFinite(c)) {
+    cpuSum += c; cpuCnt++;
+    cpuPeak = Number.isFinite(cpuPeak) ? Math.max(cpuPeak, c) : c;
+   }
+   if (Number.isFinite(g)) {
+    gpuSum += g; gpuCnt++;
+    gpuPeak = Number.isFinite(gpuPeak) ? Math.max(gpuPeak, g) : g;
+   }
+   if (prevT > 0) {
+    const dt = t - prevT;
+    if (dt > 0 && dt <= 15) {
+     durationSec += dt;
+     if (Number.isFinite(c)) {
+      cpuWh += (c * dt) / 3600;
+      cpuSec += dt;
+     }
+     if (Number.isFinite(g)) {
+      const gW = Number.isFinite(prevG) ? (prevG + g) / 2 : g;
+      gpuWh += (gW * dt) / 3600;
+      gpuSec += dt;
+     }
+    }
+   }
+   prevT = t;
+   prevG = g;
+  }
+  return {
+   date: day,
+   samples,
+   durationSec,
+   cpuSec,
+   gpuSec,
+   cpuWh,
+   gpuWh,
+   totalWh: cpuWh + gpuWh,
+   cpuAvgW: cpuCnt ? cpuSum / cpuCnt : null,
+   cpuPeakW: Number.isFinite(cpuPeak) ? cpuPeak : null,
+   gpuAvgW: gpuCnt ? gpuSum / gpuCnt : null,
+   gpuPeakW: Number.isFinite(gpuPeak) ? gpuPeak : null
+  };
+ }
+
+ ipcMain.handle('meter:read', async (_, day, full) => {
+  if (!/^\d{4}-\d\d-\d\d$/.test(day)) return '';
+  const file = path.join(powerDir(), day + '.csv');
+  try {
+   if (full) return await fs.promises.readFile(file, 'utf8');
+   const f = await fs.promises.open(file, 'r');
+   try {
+    const b = Buffer.alloc(128);
+    await f.read(b, 0, 128, Math.max(0, (await f.stat()).size - 128));
+    return b.toString().replace(/\0/g, '');
+   } finally {
+    await f.close();
+   }
+  } catch {
+   return '';
+  }
+ });
+
+ ipcMain.handle('meter:summary', async (_, limit = 60) => {
+  const dir = powerDir();
+  try {
+   const names = (await fs.promises.readdir(dir))
+    .filter(n => /^\d{4}-\d\d-\d\d\.csv$/.test(n))
+    .sort()
+    .reverse()
+    .slice(0, Math.max(1, Math.min(365, Number(limit) || 60)));
+   const out = [];
+   for (const name of names) {
+    const day = name.slice(0, 10);
+    const file = path.join(dir, name);
+    try {
+     const st = await fs.promises.stat(file);
+     const cached = summaryCache.get(day);
+     if (cached && cached.mtimeMs === st.mtimeMs && cached.size === st.size) {
+      out.push(cached.summary);
+      continue;
+     }
+     const text = await fs.promises.readFile(file, 'utf8');
+     const summary = summarizePowerCsv(day, text);
+     summaryCache.set(day, { mtimeMs: st.mtimeMs, size: st.size, summary });
+     out.push(summary);
+    } catch {}
+   }
+   return out;
+  } catch {
+   return [];
+  }
+ });
+
+ ipcMain.handle('meter:openDir', async () => {
+  try {
+   await shell.openPath(powerDir());
+   return true;
+  } catch {
+   return false;
+  }
+ });
+
+ const usageSummaryCache = new Map();
+
+ function summarizeUsageCsv(day, text) {
+  let prevT = 0, prevApp = '', prevIdle = 0;
+  let activeSec = 0, idleSec = 0;
+  const appSecs = new Map();
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+   const l = lines[i].trim();
+   if (!l) continue;
+   const c1 = l.indexOf(',');
+   if (c1 <= 0) continue;
+   const c2 = l.indexOf(',', c1 + 1);
+   if (c2 <= 0) continue;
+   const c3 = l.indexOf(',', c2 + 1);
+   const t = +l.slice(0, c1);
+   if (!Number.isFinite(t) || t < 1700000000) continue;
+   const app = l.slice(c1 + 1, c2).trim() || 'unknown';
+   const idle = l.slice(c2 + 1, c3 > 0 ? c3 : l.length).trim() === '1' ? 1 : 0;
+   if (prevT > 0) {
+    const dt = t - prevT;
+    if (dt > 0 && dt <= 15) {
+     if (prevIdle === 1 || prevApp === 'idle') {
+      idleSec += dt;
+     } else {
+      activeSec += dt;
+      appSecs.set(prevApp, (appSecs.get(prevApp) || 0) + dt);
+     }
+    }
+   }
+   prevT = t; prevApp = app; prevIdle = idle;
+  }
+  let topApp = null, topSec = 0;
+  for (const [k, v] of appSecs.entries()) {
+   if (v > topSec) { topSec = v; topApp = k; }
+  }
+  return {
+   date: day,
+   activeSec,
+   idleSec,
+   appCount: appSecs.size,
+   topApp,
+   topSec
+  };
+ }
+
+ ipcMain.handle('usage:read', async (_, day, full) => {
+  if (!/^\d{4}-\d\d-\d\d$/.test(day)) return '';
+  const file = path.join(powerDir(), 'usage-' + day + '.csv');
+  try {
+   if (full) return await fs.promises.readFile(file, 'utf8');
+   const f = await fs.promises.open(file, 'r');
+   try {
+    const b = Buffer.alloc(256);
+    await f.read(b, 0, 256, Math.max(0, (await f.stat()).size - 256));
+    return b.toString('utf8').replace(/\0/g, '');
+   } finally {
+    await f.close();
+   }
+  } catch {
+   return '';
+  }
+ });
+
+ ipcMain.handle('usage:summary', async (_, limit = 60) => {
+  const dir = powerDir();
+  try {
+   const names = (await fs.promises.readdir(dir))
+    .filter(n => /^usage-\d{4}-\d\d-\d\d\.csv$/.test(n))
+    .sort()
+    .reverse()
+    .slice(0, Math.max(1, Math.min(365, Number(limit) || 60)));
+   const out = [];
+   for (const name of names) {
+    const day = name.slice(6, 16);
+    const file = path.join(dir, name);
+    try {
+     const st = await fs.promises.stat(file);
+     const cached = usageSummaryCache.get(day);
+     if (cached && cached.mtimeMs === st.mtimeMs && cached.size === st.size) {
+      out.push(cached.summary);
+      continue;
+     }
+     const text = await fs.promises.readFile(file, 'utf8');
+     const summary = summarizeUsageCsv(day, text);
+     usageSummaryCache.set(day, { mtimeMs: st.mtimeMs, size: st.size, summary });
+     out.push(summary);
+    } catch {}
+   }
+   return out;
+  } catch {
+   return [];
+  }
+ });
+
+ const https = require('https');
+ ipcMain.handle('submissions:elsevierFetch', async (_, rawInput) => {
+  const m = String(rawInput || '').match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  if (!m) return { ok: false, error: '未识别到有效的 Elsevier 追踪链接或 UUID' };
+  const uuid = m[0].toLowerCase();
+  const url = `https://tnlkuelk67.execute-api.us-east-1.amazonaws.com/tracker/${uuid}`;
+  return new Promise((resolve) => {
+   const req = https.get(url, { timeout: 12000, headers: { 'Accept': 'application/json', 'User-Agent': 'ResearchWorkbench/3.9' } }, (res) => {
+    let body = '';
+    res.setEncoding('utf8');
+    res.on('data', (chunk) => { body += chunk; });
+    res.on('end', () => {
+     if (res.statusCode !== 200) {
+      resolve({ ok: false, error: `Elsevier 接口返回 HTTP ${res.statusCode}（请确认 UUID 是否有效）` });
+      return;
+     }
+     try {
+      const data = JSON.parse(body);
+      resolve({ ok: true, uuid, data });
+     } catch {
+      resolve({ ok: false, error: '解析 Elsevier 返回数据失败' });
+     }
+    });
+   });
+   req.on('timeout', () => { req.destroy(); resolve({ ok: false, error: '连接 Elsevier 超时，请稍后重试' }); });
+   req.on('error', (err) => { resolve({ ok: false, error: `网络请求失败：${err.message}` }); });
+  });
+ });
+
+ ipcMain.handle('submissions:elsevierWechatSync', async (_, rawUrl) => {
+  const url = String(rawUrl || '').trim();
+  if (!/^https:\/\/webapps\.elsevier\.cn\/st-wechat\//i.test(url)) {
+   return { ok: false, error: '仅支持 webapps.elsevier.cn/st-wechat 链接' };
+  }
+  return new Promise((resolve) => {
+   let settled = false;
+   const finish = (res) => {
+    if (settled) return;
+    settled = true;
+    clearInterval(timer);
+    clearTimeout(timeout);
+    resolve(res);
+   };
+   const win = new BrowserWindow({
+    width: 980,
+    height: 760,
+    title: 'Elsevier 微信稿件追踪（完成页面验证后将自动同步）',
+    autoHideMenuBar: true,
+    webPreferences: { contextIsolation: true, nodeIntegration: false }
+   });
+   win.on('closed', () => finish({ ok: false, error: '窗口已关闭，未读取到最新状态' }));
+   win.loadURL(url).catch((e) => {
+    try { win.close(); } catch {}
+    finish({ ok: false, error: '页面加载失败：' + e.message });
+   });
+
+   const extractScript = `(() => {
+    const txt = (document.body && document.body.innerText) || '';
+    if (!txt || !txt.includes('当前进度') || !txt.includes('Manuscript Number')) return null;
+    const lines = txt.split(/\\r?\\n/).map(s => s.trim()).filter(Boolean);
+    const after = (label) => {
+     const i = lines.findIndex(l => l === label || l.startsWith(label));
+     if (i < 0) return '';
+     const same = lines[i].slice(label.length).replace(/^[:：\\s]+/, '').trim();
+     return same || (lines[i + 1] || '');
+    };
+    const msId = after('Manuscript Number');
+    const journal = after('期刊');
+    const submitted = after('提交日期');
+    const updated = after('更新时间');
+    const status = after('当前进度');
+    const completed = after('评审完成');
+    const accepted = after('接受评审邀请');
+    const invited = after('发出评审邀请');
+    // Title is typically the longest line before '更新时间'
+    const uIdx = lines.findIndex(l => l.startsWith('更新时间'));
+    let title = '';
+    if (uIdx > 0) {
+     const cands = lines.slice(Math.max(0, uIdx - 4), uIdx).filter(l => l.length > 15 && !/同行评审|分享|ELSEVIER/i.test(l));
+     if (cands.length) title = cands.join(' ');
+    }
+    return { title, journal, manuscriptId: msId, submitted, updated, status, completed, accepted, invited };
+   })()`;
+
+   const timer = setInterval(async () => {
+    if (win.isDestroyed()) return;
+    try {
+     const data = await win.webContents.executeJavaScript(extractScript, true);
+     if (data && data.manuscriptId && data.status) {
+      setTimeout(() => { try { if (!win.isDestroyed()) win.close(); } catch {} }, 600);
+      finish({ ok: true, data });
+     }
+    } catch {}
+   }, 1200);
+
+   const timeout = setTimeout(() => {
+    try { if (!win.isDestroyed()) win.close(); } catch {}
+    finish({ ok: false, error: '等待页面验证超时（3 分钟）' });
+   }, 180000);
+  });
+ });
+})();
+

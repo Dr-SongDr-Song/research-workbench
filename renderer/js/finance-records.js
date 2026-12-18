@@ -1172,54 +1172,6 @@
     }
   }
 
-  function renderPaceBar(rows, range, totals) {
-    const box = el('financePaceBar');
-    if (!box) return;
-    if (range.error || (!rows.length && !hasAnyBudget())) {
-      box.hidden = true;
-      return;
-    }
-    const days = Math.max(1, range.last - range.first + 1);
-    const hasBudget = hasAnyBudget();
-    const baseCents = hasBudget ? baselineCentsForRange(range.first, range.last) : 0n;
-    const overCents = totals[1] ?? 0n;
-    const expCents = baseCents + overCents;
-    const overDays = rows.filter(r => r.columns[1]?.cents > 0n).length;
-    const cleanDays = Math.max(0, days - overDays);
-    const cleanPct = Math.round((cleanDays / days) * 100);
-    const avgExp = expCents / BigInt(days);
-    const avgBase = baseCents / BigInt(days);
-    const basePct = expCents > 0n ? Math.round(Number(baseCents * 100n / expCents)) : 100;
-    const overPct = expCents > 0n ? 100 - basePct : 0;
-    const overVsBase = baseCents > 0n ? Math.round(Number(overCents * 100n / baseCents)) : 0;
-
-    let statusText = '控制良好';
-    let statusCls = 'is-good';
-    if (overDays === 0) {
-      statusText = '零超支';
-      statusCls = 'is-good';
-    } else if (hasBudget && overVsBase >= 50) {
-      statusText = `超支偏高（+${overVsBase}%）`;
-      statusCls = 'is-alert';
-    } else if (hasBudget && overVsBase >= 20) {
-      statusText = `轻度超支（+${overVsBase}%）`;
-      statusCls = 'is-warn';
-    }
-
-    box.innerHTML = `
-      <div class="finance-pace-metrics">
-        <span>日均支出 <strong>${yuan(avgExp)}</strong>${hasBudget ? `<em>（额定 ${yuan(avgBase)}/天）</em>` : ''}</span>
-        <span>无超支天数 <strong>${cleanDays}/${days} 天</strong><em>（${cleanPct}%）</em></span>
-        <span class="finance-pace-badge ${statusCls}">${statusText}</span>
-      </div>
-      ${expCents > 0n ? `<div class="finance-pace-track" title="日常额定 ${basePct}% · 超支 ${overPct}%">
-        ${basePct > 0 ? `<i class="finance-pace-base" style="width:${basePct}%"></i>` : ''}
-        ${overPct > 0 ? `<i class="finance-pace-over" style="width:${overPct}%"></i>` : ''}
-      </div>` : ''}
-    `;
-    box.hidden = false;
-  }
-
   function renderBreakdown(rows, range) {
     const card = el('financeBreakdownCard');
     const catEl = el('financeCategoryList');
@@ -1444,7 +1396,66 @@
     chart.resize();
   }
 
+  // Extra expenses carry forward independently of the selected chart range.
+  function extraBudget(rows, now) {
+    const start = '2026-11-01';
+    const limit = 40000n;
+    const month = id => Number(id.slice(0,4))*12 + Number(id.slice(5,7))-1;
+    const current = month(dayId(now));
+    const issued = BigInt(Math.max(0,current-month(start)+1))*limit;
+    let spent = 0n;
+    for (const row of rows) {
+      if (row.date >= start && row.day <= now) spent += row.columns[1].cents ?? 0n;
+    }
+    const balance = issued-spent;
+    const debt = balance < 0n ? -balance : 0n;
+    const full = Number(debt/limit);
+    const partial = debt%limit;
+    const label = offset => {
+      const m = current+offset;
+      return Math.floor(m/12)+'年'+(m%12+1)+'月';
+    };
+    return {issued,spent,balance,debt,full,partial,label,limit};
+  }
+
+  function renderExtraBudget() {
+    let card = el('financeExtraBudget');
+    if (!card) {
+      card = document.createElement('section');
+      card.className = 'finance-card';
+      card.id = 'financeExtraBudget';
+      card.setAttribute('aria-label','额外消费预算');
+      el('financeStatus').after(card);
+    }
+    card.hidden = Boolean(loading);
+    if (loading) return;
+    const {issued,spent,balance,debt,full,partial,label,limit} = extraBudget(daily,today());
+    const tiles = [];
+    function tile(period, text, color, bg) {
+      tiles.push('<div style="flex:1 1 150px;padding:9px 12px;border-radius:9px;background:'+bg+'"><span>'+period+'</span><strong style="display:block;color:'+color+';margin-top:3px;font-size:15px">'+text+'</strong></div>');
+    }
+    if (full > 4) tile(label(1)+' 至 '+label(full),'连续 '+full+' 个月额度用完','#984416','#fff3e9');
+    else for(let i=1;i<=full;i++) tile(label(i),'已用完 '+yuan(limit),'#984416','#fff3e9');
+    if (debt || balance === 0n) tile(label(full+1)+(partial?' · 已用 '+yuan(partial):''),'可用 '+yuan(limit-partial),'#066f64','#eaf8f4');
+    const headline = debt ? '已透支 '+yuan(debt) : '当前可用 '+yuan(balance);
+    const detail = debt ? '已提前使用未来 '+(full+Number(partial>0n))+' 个月的额度' : '未用完的额度自动转入下月';
+    card.innerHTML = `
+      <div style="display:flex;gap:8px 20px;align-items:baseline;flex-wrap:wrap;color:#52687c;font-size:13px">
+        <strong style="font-size:16px;color:#233a50">额外消费预算</strong>
+        <span>每月 ¥400 · 自 2026 年 11 月起跨月结转</span>
+        <span style="margin-left:auto">累计额度 ${yuan(issued)}　已用 ${yuan(spent)}</span>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-top:10px">
+        <strong style="font-size:22px;color:${debt?'#ab4818':'#067568'}">${headline}</strong>
+        <span style="font-size:13px;color:#445c72">${detail}</span>
+      </div>
+      ${tiles.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;color:#52687c;font-size:12px">'+tiles.join('')+'</div>' : ''}
+      <div style="margin-top:8px;font-size:12px;color:#61758a">截至 ${dayId(today())} · 仅统计额外支出，不受图表日期筛选影响。${tiles.length?'以上预测假设不再新增额外消费。':''}</div>`;
+  }
+
+
   function draw() {
+    renderExtraBudget();
     const range = selectedRange();
     const rows = range.error ? [] : selectedRows(range);
     const { buckets, totals } = makeBuckets(rows, range);
@@ -1470,7 +1481,8 @@
       netEl.textContent = yuan(netCents);
       netEl.className = netCents >= 0n ? 'finance-net-pos' : 'finance-net-neg';
     }
-    renderPaceBar(rows, range, totals);
+
+    el('financePaceBar')?.remove();
     drawChart(buckets, range, range.error);
     renderBalanceSection();
     renderSummary();

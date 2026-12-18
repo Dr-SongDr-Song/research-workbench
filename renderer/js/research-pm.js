@@ -12,6 +12,11 @@ const ResearchPM = {
   saving: new Set(),
   el(id) { return document.getElementById(id); },
   esc(value) { return App.esc(value); },
+  /** 主进程抛出的错误经 IPC 会带一层前缀，提示里去掉 */
+  cleanError(error) {
+    const text = String(error?.message || error || '').replace(/^Error invoking remote method '[^']*':\s*/, '').replace(/^Error:\s*/, '');
+    return text || '操作没成功，请再试一次';
+  },
   current() { return this.items.find(item => item.key === this.activeKey); },
   domain(item) { return item.source === 'pm' ? 'pmProjects' : 'projects'; },
   stamp(value) { return value && ResearchRecords.localDay(value) ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : ''; },
@@ -98,6 +103,10 @@ const ResearchPM = {
     this.editingNote = null;
     this.noteLimit = 30;
     this.folders = new Map();
+    this.treeRoot = '';
+    this.treeRootKey = null;
+    this.shortcutState = new Map();
+    this.shortcutRelSet = null;
     ++this.searchRun;
     return App.navigate('pm');
   },
@@ -143,6 +152,12 @@ const ResearchPM = {
     this.openDirs.add(item.folder);
     this.folders = new Map();
     ++this.searchRun;
+    if (this.treeRootKey !== item.key) {
+      this.treeRootKey = item.key;
+      this.treeRoot = '';
+      this.shortcutState = new Map();
+      this.shortcutRelSet = null;
+    }
     box.innerHTML = `
       <section class="pm-card pm-item-head">
         <div class="pm-item-title"><h2>${e(item.name)}</h2>
@@ -161,13 +176,14 @@ const ResearchPM = {
           <button class="btn" data-act="edit">${item.folder ? '更换位置' : '关联文件夹'}</button>
         </div>
       </section>
+      <div id="pmShortcuts"></div>
       <div class="pm-pane-tabs" role="group" aria-label="条目详情">
         <button class="btn" data-act="pane-files">文件</button>
         <button class="btn" data-act="pane-notes">进度</button>
       </div>
       <div class="pm-split">
         <section class="pm-card pm-files">
-          <header class="pm-section-head"><h3>文件</h3><button class="btn" data-act="refresh">刷新</button></header>
+          <header class="pm-section-head"><h3>文件</h3><span class="pm-tree-crumb" id="pmTreeCrumb"></span><button class="btn" data-act="refresh">刷新</button></header>
           <form id="pmFindForm" class="pm-find-form">
             <input class="input" type="search" id="pmFindFile" placeholder="在关联文件夹中搜索文件名" aria-label="搜索文件名" maxlength="200">
             <button class="btn" type="submit">搜索</button>
@@ -187,8 +203,10 @@ const ResearchPM = {
     this.setPane(this.pane || 'files');
     this.renderNotes();
     this.renderPinned();
+    this.renderShortcuts();
     this.renderTree();
-    if (item.folder) void this.loadFolder(item.folder);
+    void this.refreshShortcuts();
+    if (item.folder) void this.loadFolder(this.treeRoot || item.folder);
   },
 
   setPane(pane) {
@@ -247,6 +265,141 @@ const ResearchPM = {
         </select>` : '')).join('')}</details>`).join('');
   },
 
+  /* ---------- 快捷入口：只登记条目内的子目录位置，不复制、不移动任何内容 ---------- */
+
+  shortcutList() {
+    const raw = this.current()?.raw.shortcuts;
+    return (Array.isArray(raw) ? raw : []).filter(sc => sc && sc.rel).map(sc => ({ ...sc }));
+  },
+
+  shortcutRels() {
+    return new Set(this.shortcutList().map(sc => sc.rel));
+  },
+
+  /** 相对条目根目录的子路径；不在根内返回 '' */
+  relOf(root, full) {
+    const parts = value => String(value == null ? '' : value).replace(/[\\/]+/g, '/').split('/').filter(Boolean);
+    const base = parts(root);
+    const target = parts(full);
+    if (!base.length || target.length <= base.length) return '';
+    for (let i = 0; i < base.length; i++) {
+      if (base[i].toLowerCase() !== target[i].toLowerCase()) return '';
+    }
+    return target.slice(base.length).join('\\');
+  },
+
+  dirStar(node) {
+    const rels = this.shortcutRelSet || (this.shortcutRelSet = this.shortcutRels());
+    const rel = this.relOf(this.current()?.folder, node.path);
+    const on = Boolean(rel) && rels.has(rel);
+    const label = on ? '取消快捷入口' : '设为快捷入口';
+    return `<button class="pm-dir-star${on ? ' is-on' : ''}" data-act="shortcut-toggle" data-path="${this.esc(node.path)}" aria-pressed="${on}" title="${label}" aria-label="${label}">${on ? '★' : '☆'}</button>`;
+  },
+
+  renderShortcuts() {
+    const e = this.esc;
+    const box = this.el('pmShortcuts');
+    const item = this.current();
+    if (!box || !item) return;
+    const list = this.shortcutList();
+    this.shortcutRelSet = new Set(list.map(sc => sc.rel));
+    const rows = list.map(sc => {
+      const state = this.shortcutState.get(sc.id);
+      const stale = state ? state.ok === false : false;
+      const shown = state?.path || sc.path || '';
+      const active = Boolean(this.treeRoot) && Boolean(shown) && this.treeRoot === shown;
+      return `<div class="pm-shortcut${stale ? ' is-stale' : ''}${active ? ' is-active' : ''}" data-id="${e(sc.id)}">
+        <div class="pm-shortcut-head">
+          <span class="pm-shortcut-ico" aria-hidden="true">▣</span>
+          <span class="pm-shortcut-name" title="${e(sc.rel)}">${e(sc.name || sc.rel)}</span>
+          ${stale ? '<span class="pm-chip red">已失效</span>' : ''}
+          ${!stale && state?.relocated ? '<span class="pm-chip">已自动接上</span>' : ''}
+        </div>
+        <div class="pm-shortcut-path" title="${e(shown)}">${stale ? '原路径已找不到' : e('\\' + sc.rel)}</div>
+        <div class="pm-shortcut-actions">
+          ${stale
+            ? `<button class="btn" data-act="shortcut-relocate" data-id="${e(sc.id)}">重新定位</button>`
+            : `<button class="btn" data-act="shortcut-focus" data-id="${e(sc.id)}">浏览</button>
+               <button class="btn" data-act="shortcut-open" data-id="${e(sc.id)}">打开</button>`}
+          <button class="btn pm-mini danger" data-act="shortcut-remove" data-id="${e(sc.id)}" title="移除快捷入口，不删除文件夹">移除</button>
+        </div>
+      </div>`;
+    }).join('');
+    box.innerHTML = `<section class="pm-card pm-shortcuts" aria-label="快捷入口">
+      <header class="pm-section-head"><h3>快捷入口</h3><span class="pm-hint">只记录位置，不复制、不移动文件</span>
+        <button class="btn" data-act="shortcut-add" style="margin-left:auto"
+          title="${item.folder ? (list.length >= 12 ? '最多 12 个，先移除不用的' : '从条目文件夹里选一个子目录') : '先给条目关联文件夹'}"
+          ${(!item.folder || list.length >= 12) ? 'disabled' : ''}>＋ 添加快捷入口</button>
+      </header>
+      ${list.length
+        ? `<div class="pm-shortcut-grid">${rows}</div>`
+        : `<div class="pm-empty"><b>${item.folder ? '还没有快捷入口' : '先关联文件夹'}</b>${item.folder
+          ? '把常去的子文件夹加到这里，进条目点一下就到。文件夹和文件都留在原处。'
+          : '关联文件夹之后，就能把里面的子目录设成快捷入口。'}</div>`}
+    </section>`;
+  },
+
+  async refreshShortcuts() {
+    const item = this.current();
+    if (!item) return;
+    let result;
+    try { result = await window.api.pm.shortcutStatus(item.key); }
+    catch { return; }
+    if (this.activeKey !== item.key || App.state.activePage !== 'pm') return;
+    this.shortcutState = new Map((result.shortcuts || []).map(row => [row.id, row]));
+    this.renderShortcuts();
+    if (!this.fileQuery) this.renderTree();
+  },
+
+  async removeShortcutEntry(id) {
+    const item = this.current();
+    if (!item) return;
+    const target = this.shortcutList().find(sc => sc.id === id);
+    const state = this.shortcutState.get(id);
+    const record = await window.api.pm.removeShortcut(item.key, id);
+    this.replaceItem(item, record);
+    this.shortcutState.delete(id);
+    this.shortcutRelSet = null;
+    this.renderShortcuts();
+    if (!this.fileQuery) this.renderTree();
+    App.toast('已移除快捷入口「' + (target?.name || state?.name || '') + '」，文件夹和里面的文件仍在原处');
+  },
+
+  async toggleShortcut(path) {
+    const item = this.current();
+    if (!item || !path) return;
+    const rel = this.relOf(item.folder, path);
+    if (!rel) throw new Error('只能把条目文件夹内的目录设为快捷入口');
+    const existing = this.shortcutList().find(sc => sc.rel === rel);
+    if (existing) return this.removeShortcutEntry(existing.id);
+    const record = await window.api.pm.addShortcut(item.key, path);
+    this.replaceItem(item, record);
+    this.shortcutRelSet = null;
+    this.renderShortcuts();
+    await this.refreshShortcuts();
+    if (!this.fileQuery) this.renderTree();
+    App.toast('已添加快捷入口「' + (path.split(/[\\/]/).filter(Boolean).pop() || '') + '」· 仅记录位置，未复制或移动任何文件');
+  },
+
+  focusShortcut(id) {
+    const item = this.current();
+    if (!item) return;
+    const state = this.shortcutState.get(id);
+    const target = state?.path || this.shortcutList().find(sc => sc.id === id)?.path;
+    if (!target) throw new Error('这个快捷入口没有可用路径，先重新定位');
+    this.treeRoot = target;
+    this.openDirs.add(target);
+    localStorage.setItem('research-workbench.open-folders.' + item.key, JSON.stringify([...this.openDirs]));
+    if (this.fileQuery) {
+      this.fileQuery = '';
+      const input = this.el('pmFindFile');
+      if (input) input.value = '';
+    }
+    this.renderTree();
+    this.renderShortcuts();
+    void this.loadFolder(target);
+  },
+
   treeHtml(folder) {
     const e = this.esc;
     const state = this.folders.get(folder);
@@ -254,9 +407,12 @@ const ResearchPM = {
     if (!state.ok) return `<p class="pm-alert">${e(state.error)} <button class="btn" data-act="retry-folder" data-path="${e(folder)}">重试</button></p>`;
     if (!state.children.length) return '<p class="pm-hint">此文件夹为空。</p>';
     return state.children.map(node => node.type === 'file' ? this.fileRow(node) : `<div class="pm-node">
-      <button class="pm-dir" data-act="toggle-dir" data-path="${e(node.path)}" aria-expanded="${this.openDirs.has(node.path)}">
-        <span class="pm-caret">${this.openDirs.has(node.path) ? '▾' : '▸'}</span><span class="pm-file-name">${e(node.name)}</span>
-      </button>
+      <div class="pm-dir-row">
+        <button class="pm-dir" data-act="toggle-dir" data-path="${e(node.path)}" aria-expanded="${this.openDirs.has(node.path)}">
+          <span class="pm-caret">${this.openDirs.has(node.path) ? '▾' : '▸'}</span><span class="pm-file-name">${e(node.name)}</span>
+        </button>
+        ${this.dirStar(node)}
+      </div>
       ${this.openDirs.has(node.path) ? `<div class="pm-tree-children">${this.treeHtml(node.path)}</div>` : ''}
     </div>`).join('');
   },
@@ -266,7 +422,21 @@ const ResearchPM = {
     const item = this.current();
     if (!box || !item) return;
     this.fileQuery = '';
-    box.innerHTML = item.folder ? this.treeHtml(item.folder) : '<div class="pm-empty">关联文件夹后可以浏览其中的文件。</div>';
+    this.shortcutRelSet = this.shortcutRels();
+    const root = item.folder || '';
+    const here = root && this.treeRoot && this.relOf(root, this.treeRoot) ? this.treeRoot : root;
+    this.renderCrumb(root, here);
+    box.innerHTML = here ? this.treeHtml(here) : '<div class="pm-empty">关联文件夹后可以浏览其中的文件。</div>';
+  },
+
+  renderCrumb(root, here) {
+    const crumb = this.el('pmTreeCrumb');
+    if (!crumb) return;
+    const rel = root ? this.relOf(root, here) : '';
+    if (!root) { crumb.innerHTML = ''; return; }
+    crumb.innerHTML = rel
+      ? `<button class="pm-mini" data-act="tree-home" title="回到条目根目录">根目录</button><span class="pm-crumb-sep">›</span><span class="pm-crumb-here" title="${this.esc(rel)}">${this.esc(rel)}</span>`
+      : '<span class="pm-hint">根目录</span>';
   },
 
   async findFiles(query) {
@@ -413,7 +583,7 @@ const ResearchPM = {
       const close = event.target.closest('[data-close]');
       if (close) { this.el(close.dataset.close)?.close(); return; }
       const button = event.target.closest('[data-act]');
-      if (button) void this.action(button).catch(error => App.toast(error.message, 'error'));
+      if (button) void this.action(button).catch(error => App.toast(this.cleanError(error), 'error'));
     });
     root.addEventListener('input', event => {
       const { id, value } = event.target;
@@ -523,7 +693,49 @@ const ResearchPM = {
         this.fileQuery = '';
         ++this.searchRun;
         this.folders = new Map();
-        return item.folder ? this.loadFolder(item.folder) : this.renderTree();
+        void this.refreshShortcuts();
+        return (this.treeRoot || item.folder) ? this.loadFolder(this.treeRoot || item.folder) : this.renderTree();
+      case 'shortcut-add': {
+        const result = await window.api.pm.pickShortcutFolder(item.key);
+        if (!result.ok) {
+          if (result.canceled) return;
+          throw new Error(result.error || '没能添加快捷入口');
+        }
+        this.replaceItem(item, result.record);
+        this.shortcutRelSet = null;
+        this.renderShortcuts();
+        await this.refreshShortcuts();
+        App.toast('已添加快捷入口「' + (result.name || '') + '」· 仅记录位置，未复制或移动任何文件');
+        return;
+      }
+      case 'shortcut-toggle': return this.toggleShortcut(path);
+      case 'shortcut-remove': return this.removeShortcutEntry(id);
+      case 'shortcut-focus': return this.focusShortcut(id);
+      case 'shortcut-open': {
+        const state = this.shortcutState.get(id);
+        if (!state?.ok || !state.path) throw new Error('这个快捷入口已失效，先重新定位');
+        const result = await window.api.pm.openFolder(item.key, state.path);
+        if (!result.ok) throw new Error(result.error);
+        return;
+      }
+      case 'shortcut-relocate': {
+        const result = await window.api.pm.relocateShortcut(item.key, id);
+        if (!result.ok) {
+          if (result.canceled) return;
+          throw new Error(result.error || '没能重新定位');
+        }
+        this.replaceItem(item, result.record);
+        this.shortcutRelSet = null;
+        this.renderShortcuts();
+        await this.refreshShortcuts();
+        App.toast('已重新定位「' + (result.name || '') + '」');
+        return;
+      }
+      case 'tree-home':
+        this.treeRoot = '';
+        this.renderTree();
+        this.renderShortcuts();
+        return;
       case 'clear-file-search':
         ++this.searchRun;
         this.el('pmFindFile').value = '';

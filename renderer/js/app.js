@@ -181,7 +181,7 @@ const App = {
   },
 
   fixedNavPages: new Set(['today', 'assistant', 'tasks', 'settings']),
-  defaultNavPages: new Set(['today', 'pm', 'tasks', 'dailyPlan', 'literature', 'inspirations', 'assetTrends', 'financeRecords', 'settings']),
+  defaultNavPages: new Set(['today', 'pm', 'submissions', 'tasks', 'dailyPlan', 'literature', 'inspirations', 'assetTrends', 'financeRecords', 'power', 'usage', 'watermark', 'settings']),
 
   navPageVisible(page, key, map) {
     return this.fixedNavPages.has(page) || (map[key] ?? this.defaultNavPages.has(page));
@@ -191,11 +191,11 @@ const App = {
    * 置顶项（今日科研 / AI 问答）留在 #nav 顶层，其余按组折叠。
    * 只移动 DOM 节点、不改 data-page 与点击委托，排序仍以 settings.navOrder 为准。
    */
-  navPinned: ['today', 'assistant', 'settings'],
+  navPinned: ['today', 'assistant', 'power', 'usage', 'settings'],
   navGroups: [
-    { key: 'research', label: '科研', pages: ['pm', 'tasks', 'dailyPlan', 'board', 'projects', 'literature', 'inspirations', 'reader', 'time'] },
+    { key: 'research', label: '科研', pages: ['pm', 'submissions', 'tasks', 'dailyPlan', 'board', 'projects', 'literature', 'inspirations', 'reader', 'time'] },
     { key: 'money', label: '资产', pages: ['assetTrends', 'financeRecords'] },
-    { key: 'more', label: '更多', pages: ['achievements', 'site', 'reports', 'github', 'fitness'], collapsed: true }
+    { key: 'more', label: '更多', pages: ['watermark', 'achievements', 'site', 'reports', 'github', 'fitness'], collapsed: true }
   ],
   navGroupCache: null,
 
@@ -352,7 +352,7 @@ const App = {
     if (previousPage === 'assistant' && page !== 'assistant') window.Assistant.researchKey = null;
     this.state.activePage = page;
     const main = document.querySelector('.main');
-    const lightWorkspaces = new Set(['today', 'assistant', 'tasks', 'projects', 'pm', 'literature', 'inspirations', 'achievements', 'reports', 'github', 'settings', 'time', 'dailyPlan', 'fitness', 'reader', 'site', 'assetTrends', 'financeRecords']);
+    const lightWorkspaces = new Set(['today', 'assistant', 'tasks', 'projects', 'pm', 'submissions', 'literature', 'inspirations', 'achievements', 'reports', 'github', 'settings', 'time', 'dailyPlan', 'fitness', 'reader', 'site', 'assetTrends', 'financeRecords', 'power', 'usage', 'watermark']);
     main.dataset.workspace = page;
     main.classList.toggle('workspace-light', lightWorkspaces.has(page));
     document.querySelectorAll('.nav-item').forEach((n) => {
@@ -371,7 +371,7 @@ const App = {
       main.scrollTop = 0;
     }
     this.resetNavProjection();
-    const routers = { today: 'TodayResearch', assistant: 'Assistant', tasks: 'Tasks', board: 'Board', literature: 'Literature', reader: 'Reader', projects: 'Projects', pm: 'ResearchPM', inspirations: 'Inspirations', achievements: 'Achievements', reports: 'Reports', github: 'Github', time: 'Time', dailyPlan: 'DailyPlan', fitness: 'Fitness', assetTrends: 'AssetTrends', financeRecords: 'FinanceRecords', settings: 'Settings', site: 'Site' };
+    const routers = { today: 'TodayResearch', assistant: 'Assistant', tasks: 'Tasks', board: 'Board', literature: 'Literature', reader: 'Reader', projects: 'Projects', pm: 'ResearchPM', submissions: 'Submissions', inspirations: 'Inspirations', achievements: 'Achievements', reports: 'Reports', github: 'Github', time: 'Time', dailyPlan: 'DailyPlan', fitness: 'Fitness', assetTrends: 'AssetTrends', financeRecords: 'FinanceRecords', power: 'PowerMonitor', usage: 'UsageMonitor', watermark: 'WatermarkTool', settings: 'Settings', site: 'Site' };
     const fn = window[routers[page]];
     const activePage = document.getElementById(`page-${page}`);
     if (fn && typeof fn.render === 'function') {

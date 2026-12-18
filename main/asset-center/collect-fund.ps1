@@ -42,6 +42,13 @@ try {
     $now = [DateTimeOffset]::UtcNow
     $today = $now.ToOffset([TimeSpan]::FromHours(8)).ToString('yyyy-MM-dd', $culture)
     $snapshot = [ordered]@{currency='CNY'; totalAssetsExcludingAccumulatedGold=$total; fetchedAtUtc=$now.ToString('o', $culture)}
+    foreach ($field in 'reportTime','report_time','reportedAt','reported_at','dataReportTime') {
+        $stamp = [string]$holding.$field
+        if ($stamp -match '^(?:[0-9]{10}|[0-9]{13}|[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})?)$') {
+            $snapshot['fundReportedAt'] = $stamp
+            break
+        }
+    }
     $categories = [ordered]@{cashAssets='hqb'; fundAssets='fund'; advisorAssets='tg'; premiumAssets='gdlc'; pensionAssets='pension'; goldAssets='gold'}
     foreach ($key in $categories.Keys) { $snapshot[$key] = Money $holding.($categories[$key]) }
     $positions = Query 'ACCOUNT_HOLDING' 'holding_list' @{}

@@ -29,6 +29,11 @@ const projectFileExtensions = ['docx', 'pptx', 'xlsx', 'pdf', 'md', 'tex', 'txt'
 function registerIpc() {
   /* ---------- 通用 ---------- */
   ipcMain.handle('app:getVersion', () => ({ version: app.getVersion(), platform: process.platform }));
+  ipcMain.handle('app:restart', () => {
+    app.relaunch();
+    app.quit();
+    return true;
+  });
 
   /* ---------- 数据 CRUD（通用化） ---------- */
   ipcMain.handle('store:list', (e, domain) => store.list(domain));
@@ -465,6 +470,7 @@ function registerIpc() {
   ipcMain.handle('workbench-sync:export-csv', () => workbenchSync.exportCsv());
   ipcMain.handle('workbench-sync:configure', (e, address, token) => workbenchSync.configure(address, token));
   ipcMain.handle('workbench-sync:open-data', () => workbenchSync.openData());
+  ipcMain.handle('workbench-sync:save-trends-config', (e, cfg) => workbenchSync.saveTrendsConfig(cfg));
 
   /* ---------- 陪伴式提醒 ---------- */
   ipcMain.handle('reminder:recent', () => reminder.recent());
@@ -526,8 +532,13 @@ function registerIpc() {
   ipcMain.handle('pm:fileExists', (e, p) => pmFiles.exists(p));
   ipcMain.handle('pm:saveNote', (e, key, change) => pmFiles.saveNote(key, change));
   ipcMain.handle('pm:readFolder', (e, key, folder) => pmFiles.readFolder(key, folder));
-  ipcMain.handle('pm:openFolder', (e, key) => pmFiles.openFolder(key));
+  ipcMain.handle('pm:openFolder', (e, key, sub) => pmFiles.openFolder(key, sub));
   ipcMain.handle('pm:findFiles', (e, key, query) => pmFiles.findFiles(key, query));
+  ipcMain.handle('pm:addShortcut', (e, key, target) => pmFiles.addShortcut(key, target));
+  ipcMain.handle('pm:pickShortcutFolder', (e, key) => pmFiles.pickShortcutFolder(key));
+  ipcMain.handle('pm:removeShortcut', (e, key, id) => pmFiles.removeShortcut(key, id));
+  ipcMain.handle('pm:shortcutStatus', (e, key) => pmFiles.shortcutStatus(key));
+  ipcMain.handle('pm:relocateShortcut', (e, key, id) => pmFiles.relocateShortcut(key, id));
 
   ipcMain.handle('site:openPublish', () => {
     const cfg = siteSync.getConfig();

@@ -32,6 +32,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 /* 宠物提醒里的「看看任务」：唤起工作台并切到任务页 */
 document.addEventListener('DOMContentLoaded', () => {
+  const restartBtn = document.getElementById('appRestartBtn');
+  if (restartBtn) {
+    restartBtn.addEventListener('click', () => {
+      restartBtn.disabled = true;
+      if (window.api?.app?.restart) {
+        window.api.app.restart().catch(() => { window.location.reload(); });
+      } else {
+        window.location.reload();
+      }
+    });
+  }
   try {
     const api = window.api && window.api.reminder;
     if (api && api.onOpenTasks) {

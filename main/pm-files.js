@@ -12,8 +12,12 @@
 const { dialog, shell, BrowserWindow } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const store = require('./store');
 const records = require('../renderer/js/research-records');
+
+/** 快捷入口上限：只做「常去目录」的索引，不做二级文件管理器 */
+const SHORTCUT_LIMIT = 12;
 
 function resolveSafe(value) {
   const raw = String(value == null ? '' : value).trim();
@@ -145,11 +149,149 @@ async function readFolder(key, requested = '') {
   }
 }
 
-async function openFolder(key) {
+async function openFolder(key, sub = '') {
   const { item } = getEntry(key);
   if (!item.folder) return { ok: false, error: '请先关联文件夹' };
-  const error = await shell.openPath(item.folder);
+  const root = path.resolve(item.folder);
+  let full = root;
+  if (sub) {
+    const target = resolveSafe(sub);
+    if (!target || !inside(root, target)) return { ok: false, error: '这个位置不在条目文件夹内' };
+    full = target;
+  }
+  if (!fs.existsSync(full)) return { ok: false, error: '文件夹已不存在，可能移动过位置' };
+  const error = await shell.openPath(full);
   return error ? { ok: false, error } : { ok: true };
+}
+
+/* ---------- 快捷入口：只登记条目内的子目录位置，不复制、不移动任何内容 ---------- */
+
+function shortcutList(record) {
+  const raw = Array.isArray(record?.shortcuts) ? record.shortcuts : [];
+  return raw
+    .filter(sc => sc && typeof sc.rel === 'string' && sc.rel)
+    .map(sc => ({
+      id: String(sc.id || sc.rel),
+      name: String(sc.name || path.basename(sc.rel)),
+      rel: sc.rel,
+      path: String(sc.path || ''),
+      addedAt: sc.addedAt || ''
+    }));
+}
+
+async function addShortcut(key, target) {
+  const { item, domain } = getEntry(key);
+  if (!item.folder) throw new Error('请先给条目关联文件夹');
+  const full = resolveSafe(target);
+  if (!full) throw new Error('没有指定要设为快捷入口的文件夹');
+  const stat = await fs.promises.stat(full).catch(() => null);
+  if (!stat || !stat.isDirectory()) throw new Error('这个位置不是有效的文件夹');
+  let rootReal;
+  let targetReal;
+  try {
+    [rootReal, targetReal] = await Promise.all([fs.promises.realpath(item.folder), fs.promises.realpath(full)]);
+  } catch (error) {
+    return Promise.reject(new Error(error.code === 'ENOENT' ? '文件夹已不存在，磁盘可能离线' : error.message));
+  }
+  if (!inside(rootReal, targetReal)) throw new Error('只能把条目文件夹内的目录设为快捷入口');
+  const rel = path.relative(rootReal, targetReal);
+  if (!rel) throw new Error('条目根目录本身就是入口，不用再设一个');
+  const list = shortcutList(item.raw);
+  if (list.some(sc => sc.rel === rel)) throw new Error('这个文件夹已经在快捷入口里了');
+  if (list.length >= SHORTCUT_LIMIT) throw new Error('快捷入口最多 ' + SHORTCUT_LIMIT + ' 个，先移除不用的再添加');
+  const next = [...list, {
+    id: crypto.randomUUID(),
+    name: path.basename(targetReal),
+    rel,
+    path: targetReal,
+    addedAt: new Date().toISOString()
+  }];
+  return store.update(domain, item.id, { shortcuts: next });
+}
+
+/** 从系统选目录框挑一个子目录：默认落在条目根目录，选中后立刻登记并返回最新记录 */
+async function pickShortcutFolder(key) {
+  const { item } = getEntry(key);
+  if (!item.folder) return { ok: false, error: '请先给条目关联文件夹' };
+  const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+  const res = await dialog.showOpenDialog(win, {
+    title: '选择条目内要设为快捷入口的文件夹',
+    buttonLabel: '设为快捷入口',
+    defaultPath: item.folder,
+    properties: ['openDirectory']
+  });
+  if (res.canceled || !Array.isArray(res.filePaths) || !res.filePaths.length) return { ok: false, canceled: true };
+  const chosen = res.filePaths[0];
+  const record = await addShortcut(key, chosen);
+  return { ok: true, record, path: chosen, name: path.basename(chosen) };
+}
+
+function removeShortcut(key, id) {
+  const { item, domain } = getEntry(key);
+  const list = shortcutList(item.raw);
+  const next = list.filter(sc => sc.id !== id);
+  if (next.length === list.length) throw new Error('这个快捷入口已经不存在了');
+  return store.update(domain, item.id, { shortcuts: next });
+}
+
+/** 快捷入口失效后重新指定：仍然只允许指向条目文件夹内的子目录 */
+async function relocateShortcut(key, id) {
+  const { item, domain } = getEntry(key);
+  if (!item.folder) throw new Error('请先给条目关联文件夹');
+  const list = shortcutList(item.raw);
+  const current = list.find(sc => sc.id === id);
+  if (!current) throw new Error('这个快捷入口已经不存在了');
+  const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+  const res = await dialog.showOpenDialog(win, {
+    title: '重新指定「' + (current.name || current.rel) + '」指向的文件夹',
+    buttonLabel: '重新定位',
+    defaultPath: item.folder,
+    properties: ['openDirectory']
+  });
+  if (res.canceled || !Array.isArray(res.filePaths) || !res.filePaths.length) return { ok: false, canceled: true };
+  const chosen = res.filePaths[0];
+  const stat = await fs.promises.stat(chosen).catch(() => null);
+  if (!stat || !stat.isDirectory()) throw new Error('这个位置不是有效的文件夹');
+  const [rootReal, targetReal] = await Promise.all([fs.promises.realpath(item.folder), fs.promises.realpath(chosen)]);
+  if (!inside(rootReal, targetReal)) throw new Error('只能指向条目文件夹内的子目录');
+  const rel = path.relative(rootReal, targetReal);
+  if (!rel) throw new Error('条目根目录本身就是入口，不用再设一个');
+  if (list.some(sc => sc.rel === rel && sc.id !== id)) throw new Error('另一个快捷入口已经指向这个文件夹了');
+  const next = list.map(sc => (sc.id === id
+    ? { ...sc, rel, path: targetReal, name: path.basename(targetReal), relocatedAt: new Date().toISOString() }
+    : sc));
+  return { ok: true, record: store.update(domain, item.id, { shortcuts: next }), name: path.basename(targetReal) };
+}
+
+/** 逐个校验快捷入口是否还在；条目换过位置时按相对子目录自动接上 */
+async function shortcutStatus(key) {
+  try {
+    const { item } = getEntry(key);
+    const root = item.folder ? path.resolve(item.folder) : '';
+    const list = shortcutList(item.raw);
+    const rows = await Promise.all(list.map(async sc => {
+      const candidates = [];
+      if (sc.path) candidates.push(path.resolve(sc.path));
+      if (root) candidates.push(path.resolve(root, sc.rel));
+      let found = '';
+      for (const candidate of candidates) {
+        if (root && !inside(root, candidate)) continue;
+        const stat = await fs.promises.stat(candidate).catch(() => null);
+        if (stat && stat.isDirectory()) { found = candidate; break; }
+      }
+      return {
+        id: sc.id,
+        name: sc.name,
+        rel: sc.rel,
+        path: found || (root ? path.resolve(root, sc.rel) : sc.path),
+        ok: Boolean(found),
+        relocated: Boolean(found) && Boolean(sc.path) && path.resolve(sc.path) !== found
+      };
+    }));
+    return { ok: true, shortcuts: rows };
+  } catch (error) {
+    return { ok: false, error: error.message, shortcuts: [] };
+  }
 }
 
 async function findFiles(key, query) {
@@ -188,4 +330,4 @@ async function findFiles(key, query) {
   }
 }
 
-module.exports = { pickFiles, openFile, revealFile, exists, saveNote, readFolder, openFolder, findFiles };
+module.exports = { pickFiles, openFile, revealFile, exists, saveNote, readFolder, openFolder, findFiles, addShortcut, removeShortcut, shortcutStatus, pickShortcutFolder, relocateShortcut };
